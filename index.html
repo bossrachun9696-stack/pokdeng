@@ -274,7 +274,10 @@ function enter(c) {
   unsub = db.doc('rooms/' + c).onSnapshot(s => {
     if (!s.metadata.fromCache) { clearTimeout(loadTimer); note = ''; }
     if (!s.exists) { if (!s.metadata.fromCache) { toast('ห้องนี้ไม่มีแล้ว'); toLobby(); } return; }
-    room = s.data(); render();
+    room = s.data();
+    // ระหว่างตา ใช้เจ้ามือและเดิมพันที่ล็อกไว้ตอนแจกไพ่ กันคนเปลี่ยนเจ้ามือ/เดิมพันกลางตา
+    if (room.phase !== 'betting') { if (room.roundDealer) room.dealer = room.roundDealer; if (room.roundBets) room.bets = room.roundBets; }
+    render();
   }, e => { clearTimeout(loadTimer); note = 'การเชื่อมต่อห้องหลุด รีเฟรชหน้าเพื่อเข้าใหม่'; render(); });
   render();
 }
@@ -292,7 +295,8 @@ function deal() {
   if (!ps.length) return toast('ยังไม่มีใครลงเดิมพัน');
   const ids = [...ps, r.dealer], d = deck(), hands = {};
   ids.forEach(id => { const cards = d.splice(0, 3); hands[id] = {cards, drew: false, done: !!evalHand(cards.slice(0, 2)).pok}; });
-  const patch = {phase: 'playing', inRound: ids, hands};
+  const roundBets = {}; ps.forEach(id => { roundBets[id] = +r.bets[id]; });
+  const patch = {phase: 'playing', inRound: ids, hands, roundDealer: r.dealer, roundBets};
   if (hands[r.dealer].done) Object.assign(patch, settle(r, hands, ids), {phase: 'result'});
   force = false;
   upd(patch);
@@ -312,7 +316,7 @@ const acts = {
   dstand: () => dealerAct(false),
   force: () => { force = true; render(); },
   next: () => room.dealer === me && room.phase === 'result' && upd({phase: 'betting', round: (+room.round || 1) + 1}),
-  claim: () => upd(room.phase === 'betting' ? {dealer: me} : {dealer: me, phase: 'betting'}),
+  claim: () => upd(room.phase === 'betting' ? {dealer: me} : {dealer: me, roundDealer: me, phase: 'betting'}),
   refill: () => { const p = room.players[me] || {}; upd({players: {[me]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}}); },
   leave: async () => { const c = code; try { await db.doc('rooms/' + c).update({players: {[me]: {active: false}}}); } catch (e) {} toLobby(); },
   copy: async () => {
@@ -339,7 +343,7 @@ const cardH = (c, i) => `<div class="card ${'HD'.includes(su(c)) ? 'red' : ''} $
 const backH = i => `<div class="card back ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="ไพ่คว่ำ"></div>`;
 function seatH(id, big) {
   const r = room, p = r.players[id] || {}, isD = id === r.dealer, inR = (r.inRound || []).includes(id);
-  const bet = +(r.bets && r.bets[id]) || 0;
+  const bet = (r.phase === 'betting' || inR) ? (+(r.bets && r.bets[id]) || 0) : 0;
   let cards = '', lab = '', st = '', res = '';
   if (r.phase === 'result' && inR && r.results && r.results[id]) {
     const R = r.results[id], cs = valid(R.cards), d = +R.delta || 0;
