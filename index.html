@@ -442,7 +442,7 @@ function render() {
       <section class="table" aria-label="โต๊ะ">
         <div class="dzone">${r.players[r.dealer] ? seatH(r.dealer, false) : '<div class="empty">ยังไม่มีเจ้ามือ</div>'}</div>
         <div class="msg">${phaseMsg(r)}</div>
-        ${others.length ? `<div class="grid">${others.map(id => seatH(id, false)).join('')}</div>` : '<div class="empty">ยังไม่มีเพื่อนในห้อง ส่งลิงก์หน้านี้พร้อมรหัสห้องให้เพื่อน</div>'}
+        ${others.length ? `<div class="grid">${others.map(id => seatH(id, false)).join('')}</div>` : active(r).some(id => id !== me) ? '' : '<div class="empty">ยังไม่มีเพื่อนในห้อง กด "คัดลอกลิงก์ชวนเพื่อน" แล้วส่งให้เพื่อน</div>'}
       </section>
       <section class="mine">${mineSeat}<div class="panel">${actionsH()}</div></section>
     </div>`;
