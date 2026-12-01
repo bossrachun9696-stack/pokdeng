@@ -15,30 +15,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE game night, modern and calm: a card app, not a casino ad
-   IDEA a felt table under a soft spotlight, seats as glass chips around it
-   PICTURE the table: dealer on top, friends/bots in a ring, your hand large with a dock of actions
-   COLOUR near-black green ground, emerald felt glow, ivory cards, mint for wins, coral for losses
+/* VOICE game night with friends: a card app, calm and quick to read
+   IDEA a felt table seen from your own chair, everything on one screen
+   PICTURE the table itself: dealer on top, other hands in the middle, your hand fixed at the bottom
+   COLOUR near-black green ground, emerald felt, ivory cards, mint wins, coral losses, gold for the dealer
    TYPE Kanit for numbers and titles + IBM Plex Sans Thai for text
-   LAYOUT phone: header, table, your hand, sticky action dock; wide: table left, hand + dock right */
-:root{color-scheme:dark;--bg:#04110c;--felt:#0e5b3d;--felt2:#073626;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--line:rgba(255,255,255,.12);--ink:#eefaf4;--mut:#9fc2b3;--mint:#3ee0a8;--coral:#ff5d6c;--card:#fbfaf7;--suit:#d1213f;--blk:#15171c;--cw:52px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+   LAYOUT play screen is exactly one viewport tall (no scrolling); lobby is a normal page */
+:root{color-scheme:dark;--bg:#04110c;--felt:#0e5b3d;--felt2:#073626;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.12);--ink:#eefaf4;--mut:#9fc2b3;--mint:#3ee0a8;--coral:#ff5d6c;--gold:#f3c969;--card:#fbfaf7;--suit:#d1213f;--blk:#15171c;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 70% at 50% -10%,#0d4a33 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.play{overflow:hidden}
 h1,h2,.num{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 h1{font-size:clamp(40px,8vw,56px);margin:0}
-h2{font-size:20px;margin:0}
+h2{font-size:18px;margin:0}
 .mut{color:var(--mut)}
-.wrap{max-width:1180px;margin:0 auto;padding:calc(10px + var(--sat)) 16px calc(16px + var(--sab))}
 button{font:inherit;color:inherit}
-.btn{min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 16px "IBM Plex Sans Thai",sans-serif;cursor:pointer;transition:transform .12s,background .15s}
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px "IBM Plex Sans Thai",sans-serif;cursor:pointer;transition:transform .12s,background .15s;white-space:nowrap}
 .btn:hover{background:var(--glass2)}
 .btn:active{transform:scale(.97)}
-.btn.pri{background:linear-gradient(180deg,#5af0bd,#2cc794);color:#03140d;border:0;box-shadow:0 8px 24px rgba(62,224,168,.25)}
-.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:12px}
+.btn.pri{background:linear-gradient(180deg,#5af0bd,#2cc794);color:#03140d;border:0;box-shadow:0 8px 24px rgba(62,224,168,.22)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:11px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.ib:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.ib:focus-visible,input:focus-visible,.tile:focus-visible,.leg:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 input{font:16px "IBM Plex Sans Thai",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);width:100%}
 input::placeholder{color:#6f8f82}
 label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mut)}
@@ -46,19 +46,30 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 .row{display:flex;gap:8px}
 .row input{flex:1}
 .links{display:flex;gap:8px;flex-wrap:wrap}
-.note{font-size:14px;color:var(--mut);margin:0}
-.warn{background:rgba(255,93,108,.12);border:1px solid rgba(255,93,108,.5);border-radius:14px;padding:10px 12px;font-size:14px}
+.note{font-size:13px;color:var(--mut);margin:0}
+@media(max-height:700px){.opt{display:none}.bar h2 small{display:none}}
+.warn{background:rgba(255,93,108,.12);border:1px solid rgba(255,93,108,.5);border-radius:14px;padding:8px 12px;font-size:14px}
+
+/* avatar */
+.av{--s:36px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font:600 calc(var(--s)*.44) Kanit,sans-serif;background:hsl(var(--h) 55% 42%);flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.buoy{background:repeating-linear-gradient(45deg,#c9952b 0 5px,#a87814 5px 10px);color:#2a1c00}
 
 /* lobby */
-.lobby{display:grid;gap:24px;max-width:1000px;margin:3vh auto 0;align-items:center}
+.lwrap{max-width:1000px;margin:0 auto;padding:calc(12px + var(--sat)) 16px calc(20px + var(--sab))}
+.lobby{display:grid;gap:22px;align-items:center;margin-top:2vh}
 @media(min-width:860px){.lobby{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
-.brand{display:grid;justify-items:center;text-align:center;gap:10px;padding:10px 0}
-.spot{position:relative;display:grid;place-items:center;width:min(100%,360px);aspect-ratio:1.5;border-radius:50%;background:radial-gradient(closest-side,#13805a,var(--felt2) 75%,transparent 100%)}
-.fan{display:flex;--cw:clamp(78px,22vw,104px)}
+.brand{display:grid;justify-items:center;text-align:center;gap:8px}
+.spot{position:relative;display:grid;place-items:center;width:min(100%,340px);aspect-ratio:1.6;border-radius:50%;background:radial-gradient(closest-side,#13805a,var(--felt2) 75%,transparent 100%)}
+.fan{display:flex;--ch:clamp(104px,30vw,140px)}
 .fan .card:nth-child(1){transform:rotate(-12deg) translate(18px,6px)}
-.fan .card:nth-child(2){transform:rotate(0) translateY(-6px);z-index:1}
+.fan .card:nth-child(2){transform:translateY(-6px);z-index:1}
 .fan .card:nth-child(3){transform:rotate(12deg) translate(-18px,6px)}
-.badge{position:absolute;bottom:8%;font:600 15px Kanit,sans-serif;background:var(--mint);color:#03140d;padding:4px 12px;border-radius:999px}
+.badge{position:absolute;bottom:6%;font:600 15px Kanit,sans-serif;background:var(--mint);color:#03140d;padding:4px 12px;border-radius:999px}
+.me-row{display:flex;gap:14px;align-items:center}
+.pick{position:relative;cursor:pointer;border:0;background:none;padding:0;border-radius:50%}
+.pick .av{--s:72px}
+.pick span{position:absolute;right:-2px;bottom:-2px;background:var(--mint);color:#03140d;font:600 12px "IBM Plex Sans Thai",sans-serif;padding:2px 7px;border-radius:999px}
 .modes{display:grid;gap:12px;margin-top:16px}
 @media(min-width:560px){.modes{grid-template-columns:1fr 1fr}}
 .mode{display:grid;gap:12px;align-content:start;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -67,124 +78,138 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 .seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font:600 14px "IBM Plex Sans Thai",sans-serif;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--glass2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 
-/* room */
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.logo{font:700 22px Kanit,sans-serif;white-space:nowrap}
-.code{display:inline-flex;align-items:center;gap:6px;font:600 15px Kanit,sans-serif;letter-spacing:.06em;background:var(--glass);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
-.code i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+/* play screen: one viewport, no scroll */
+.screen{height:100dvh;max-width:780px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;padding:calc(8px + var(--sat)) 10px calc(8px + var(--sab))}
+.top{display:flex;align-items:center;gap:8px}
+.logo{font:700 20px Kanit,sans-serif;white-space:nowrap}
+.code{display:inline-flex;align-items:center;gap:6px;font:600 14px Kanit,sans-serif;letter-spacing:.05em;background:var(--glass);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.code i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
 .grow{flex:1}
-.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--glass);cursor:pointer;flex:none}
-.ib svg{width:20px;height:20px}
-.room{display:grid;gap:14px}
-@media(min-width:900px){.room{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
-.felt{position:relative;border-radius:36px;padding:18px 14px;background:radial-gradient(90% 70% at 50% 35%,#15855c,var(--felt) 45%,var(--felt2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 20px 60px rgba(0,0,0,.35),0 20px 60px rgba(0,0,0,.45);overflow:hidden}
-.felt::before{content:"";position:absolute;inset:10px;border-radius:28px;border:1px dashed rgba(255,255,255,.12);pointer-events:none}
-.dspot{display:flex;justify-content:center;position:relative}
-.dspot .seat{width:min(100%,340px)}
-.status{display:flex;justify-content:center;margin:14px 0;position:relative}
-.status span{font:500 15px Kanit,sans-serif;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:6px 14px;border-radius:999px;text-align:center}
-.ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;position:relative}
-.empty{text-align:center;color:var(--mut);padding:14px;border:1px dashed var(--line);border-radius:16px;font-size:14px}
-.side{display:grid;gap:12px}
+.ib{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--glass);cursor:pointer;flex:none}
+.ib svg{width:19px;height:19px}
 
-.seat{background:rgba(4,17,12,.42);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;transition:box-shadow .3s,opacity .3s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.seat.mini{--cw:42px;padding:10px;gap:8px}
-.seat.big{--cw:clamp(58px,16vw,86px);padding:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
-.seat.big.win,.seat.big.lose{box-shadow:none;opacity:1}
-.dspot .seat{--cw:clamp(50px,13vw,62px)}
-.seat.win{box-shadow:0 0 0 2px var(--mint),0 0 28px rgba(62,224,168,.35)}
-.seat.lose{opacity:.8}
-.seat.away{opacity:.45}
-.sh{display:flex;align-items:center;gap:10px}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 16px Kanit,sans-serif;background:hsl(var(--h) 55% 42%);flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
-.mini .av{width:30px;height:30px;font-size:14px}
-.nm{display:grid;flex:1;line-height:1.25}
-.nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub .num{color:var(--ink);font-size:14px}
-.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--glass2);font-weight:600;white-space:nowrap}
-.tag.d{background:#f3c969;color:#2a1c00}
-.tag.me{background:var(--mint);color:#03140d}
-.tag.bot{background:rgba(255,255,255,.14)}
-.cards{display:flex;align-items:flex-end;min-height:calc(var(--cw)*1.4);padding-left:2px}
-.cards .card+.card{margin-left:calc(var(--cw)*-.22)}
+.dealer{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:18px;background:linear-gradient(90deg,rgba(243,201,105,.14),rgba(243,201,105,.03));border:1px solid rgba(243,201,105,.35);--ch:min(8dvh,66px)}
+.dealer .who{display:grid;line-height:1.2;flex:1}
+.dealer .who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.felt{position:relative;border-radius:24px;padding:8px;background:radial-gradient(90% 80% at 50% 30%,#15855c,var(--felt) 50%,var(--felt2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 16px 40px rgba(0,0,0,.35);display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;overflow:hidden}
+.status{display:flex;justify-content:center}
+.status span{font:500 13px Kanit,sans-serif;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:3px 12px;border-radius:999px;white-space:nowrap}
+.others{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));min-height:0}
+.empty{display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px;padding:10px}
+.tile{position:relative;container-type:size;background:rgba(4,17,12,.42);border:1px solid var(--line);border-radius:14px;padding:6px 7px;display:flex;flex-direction:column;gap:3px;cursor:default;overflow:hidden;text-align:left;color:inherit;font:inherit}
+.tile.tap{cursor:pointer}
+.tile.sel{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.tile.win{box-shadow:inset 0 0 0 2px var(--mint)}
+.tile.lose{opacity:.78}
+.tile.buoyt{background:linear-gradient(160deg,rgba(201,149,43,.18),rgba(4,17,12,.42))}
+.th{display:flex;align-items:center;gap:6px}
+.th .av{--s:24px}
+.th b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tm{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.tm .num{color:var(--ink)}
+.coin::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:4px;vertical-align:0}
+.tile .cards{flex:1;min-height:0;--ch:clamp(20px,calc(100cqh - 72px),74px)}
+@container (max-height:118px){.tm{display:none}.tile .cards{--ch:clamp(20px,calc(100cqh - 54px),74px)}}
+.tf{display:flex;align-items:center;gap:4px;min-height:20px;font-size:13px;line-height:1.2}
+.tf .lab{font:500 13px Kanit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf .st{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{margin-left:auto;flex:none;min-height:26px;padding:0 10px;border-radius:999px;border:0;background:var(--gold);color:#2a1c00;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+
+.cards{display:flex;align-items:center;padding-left:2px}
+.cards .card+.card{margin-left:calc(var(--ch)*-.16)}
 .cards .card:nth-child(1){transform:rotate(-5deg)}
-.cards .card:nth-child(3){transform:rotate(5deg) translateY(2px)}
-.slot{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.14);border:1px dashed rgba(255,255,255,.18)}
-.card{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.14);background:linear-gradient(160deg,#fff,#efece4);color:var(--blk);position:relative;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);flex:none}
+.cards .card:nth-child(3){transform:rotate(5deg)}
+.slot{height:var(--ch);aspect-ratio:5/7;border-radius:calc(var(--ch)*.1);border:1px dashed rgba(255,255,255,.18);flex:none}
+.card{height:var(--ch);aspect-ratio:5/7;container-type:inline-size;border-radius:calc(var(--ch)*.1);background:linear-gradient(160deg,#fff,#efece4);color:var(--blk);position:relative;box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);flex:none;padding:0;border:0;font:inherit}
 .card.red{color:var(--suit)}
-.card .r{position:absolute;left:9%;top:5%;font:700 calc(var(--cw)*.32)/1 Kanit,sans-serif}
-.card .s{position:absolute;left:11%;top:36%;font-size:calc(var(--cw)*.2);line-height:1}
-.card .b{position:absolute;right:9%;bottom:6%;font-size:calc(var(--cw)*.5);line-height:1}
-.card.back{background:radial-gradient(circle,rgba(255,255,255,.2) 0 14%,transparent 15%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),linear-gradient(160deg,#1f7a5c,#0a3a2b);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(0,0,0,.2)}
-.card.in{animation:deal .42s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i)*90ms)}
-@keyframes deal{from{transform:translate(0,-44px) rotate(-14deg) scale(.9);opacity:0}}
+.card .r{position:absolute;left:9%;top:5%;font:700 32cqw/1 Kanit,sans-serif}
+.card .s{position:absolute;left:11%;top:36%;font-size:20cqw;line-height:1}
+.card .b{position:absolute;right:9%;bottom:6%;font-size:50cqw;line-height:1}
+.card.back{background:radial-gradient(circle,rgba(255,255,255,.2) 0 14%,transparent 15%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),linear-gradient(160deg,#1f7a5c,#0a3a2b);box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(0,0,0,.2)}
+.card.can{cursor:pointer;outline:2px dashed rgba(62,224,168,.7);outline-offset:2px}
+.card.shown{box-shadow:0 0 0 2px var(--gold),0 5px 14px rgba(0,0,0,.35)}
+.card.in{animation:deal .42s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i)*80ms)}
+@keyframes deal{from{transform:translate(0,-40px) rotate(-14deg) scale(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){.card.in{animation:none}}
-.sf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:24px}
+
+.mine{display:flex;gap:8px;justify-content:center}
+.leg{flex:1;max-width:360px;display:grid;gap:4px;justify-items:start;padding:8px 10px;border-radius:16px;border:1px solid var(--line);background:rgba(4,17,12,.5);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.leg.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 22px rgba(62,224,168,.18)}
+.leg.dl{border-color:rgba(243,201,105,.5);cursor:default}
+.leg .lh{display:flex;align-items:center;gap:6px;width:100%;font-size:13px}
+.leg .lh .av{--s:24px}
+.leg .lh b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .lf{display:flex;align-items:center;gap:6px;width:100%;min-height:22px}
 .lab{font:500 15px Kanit,sans-serif}
 .lab.hot{color:var(--mint)}
 .st{font-size:13px;color:var(--mut)}
-.dp{font:600 14px Kanit,sans-serif;padding:2px 10px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.tag{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--glass2);font-weight:600;white-space:nowrap}
+.tag.d{background:var(--gold);color:#2a1c00}
+.tag.me{background:var(--mint);color:#03140d}
+.dp{font:600 13px Kanit,sans-serif;padding:1px 8px;border-radius:999px;white-space:nowrap;margin-left:auto}
 .dp.win{background:var(--mint);color:#03140d}
 .dp.lose{background:var(--coral);color:#fff}
 .dp.tie{background:var(--glass2)}
 
-.dock{display:grid;gap:12px;padding:16px}
-@media(max-width:899px){.dock{position:sticky;bottom:calc(8px + var(--sab));z-index:3;background:rgba(6,24,17,.82);box-shadow:0 -10px 40px rgba(0,0,0,.45)}}
+.bar{display:grid;gap:8px;padding:10px;border-radius:18px;background:rgba(6,24,17,.85);border:1px solid var(--line)}
+.bar h2{font-size:15px;display:flex;gap:8px;align-items:baseline}
+.bar h2 small{font:400 13px "IBM Plex Sans Thai",sans-serif;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.big-r{font:700 clamp(30px,8vw,40px)/1 Kanit,sans-serif}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.big-r{font:700 30px/1 Kanit,sans-serif}
 .big-r.win{color:var(--mint)}
 .big-r.lose{color:var(--coral)}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{--c:#2f6fd6;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;font:700 14px Kanit,sans-serif;color:#fff;background:radial-gradient(circle,var(--c) 0 52%,rgba(255,255,255,.9) 53% 56%,var(--c) 57%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.3);transition:transform .12s}
-.chip:active{transform:translateY(2px)}
-.chip.on{transform:translateY(-4px);box-shadow:0 0 0 3px var(--mint),0 10px 20px rgba(0,0,0,.4)}
-.chip.zero{--c:#36453f;font-size:12px}
-.wait{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:15px}
+.chips{display:flex;gap:6px;justify-content:space-between}
+.chip{--c:#2f6fd6;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font:700 13px Kanit,sans-serif;color:#fff;background:radial-gradient(circle,var(--c) 0 52%,rgba(255,255,255,.9) 53% 56%,var(--c) 57%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35);flex:none;transition:transform .12s}
+.chip.on{transform:translateY(-3px);box-shadow:0 0 0 3px var(--mint),0 8px 16px rgba(0,0,0,.4)}
+.chip.zero{--c:#36453f;font-size:11px}
+.wait{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:28px}
 .dots{display:inline-flex;gap:4px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:blink 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:.25}}
+.backers{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.backers span{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
 
-#toast{position:fixed;left:50%;top:calc(14px + var(--sat));transform:translate(-50%,-20px);background:var(--card);color:var(--blk);padding:10px 16px;border-radius:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:9}
+#toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translate(-50%,-20px);background:var(--card);color:var(--blk);padding:10px 16px;border-radius:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:12px;z-index:8}
 @media(min-width:600px){.sheet{place-items:center}}
 .sheet[hidden]{display:none}
-.sheet .panel{background:#0a2219;max-width:560px;width:100%;max-height:88vh;overflow:auto}
-.sheet ul{padding-left:20px;margin:8px 0}
-.sheet li{margin:4px 0}
-.sheet h2{margin-top:16px}
+.sheet .panel{background:#0a2219;max-width:560px;width:100%;max-height:88dvh;overflow:auto}
+.sheet ul{padding-left:20px;margin:6px 0}
+.sheet li{margin:3px 0}
+.sheet h2{margin-top:14px}
 </style>
 </head>
 <body>
-<div class="wrap"><main id="app"><p class="mut">กำลังเตรียมโต๊ะ…</p></main></div>
+<main id="app"><p class="mut" style="padding:20px">กำลังเตรียมโต๊ะ…</p></main>
+<input type="file" id="avfile" accept="image/*" hidden>
 
 <div id="rules" class="sheet" hidden>
   <div class="panel" role="dialog" aria-labelledby="rt">
-    <h1 id="rt" style="font-size:32px">กติกา</h1>
+    <h1 id="rt" style="font-size:30px">กติกา</h1>
     <p class="mut">A = 1, ไพ่ 2–9 ตามหน้าไพ่, 10 J Q K = 0 รวมแต้มแล้วดูหลักหน่วย สูงสุด 9</p>
     <h2>ลำดับมือ (ใหญ่ไปเล็ก)</h2>
     <ul>
       <li>ป๊อก 9 แล้วป๊อก 8 (8–9 แต้มจาก 2 ใบแรก ห้ามจั่ว)</li>
-      <li>ตอง เลขเดียวกัน 3 ใบ: 5 เด้ง</li>
-      <li>สเตรทฟลัช เรียงและดอกเดียวกัน: 5 เด้ง</li>
-      <li>เรียง เช่น 4-5-6 (นับ A-2-3 และ Q-K-A): 3 เด้ง</li>
-      <li>เซียน J Q K ผสมกัน 3 ใบ: 3 เด้ง</li>
+      <li>ตอง: 5 เด้ง · สเตรทฟลัช: 5 เด้ง · เรียง: 3 เด้ง · เซียน (J Q K): 3 เด้ง</li>
       <li>แต้มธรรมดา เทียบแต้ม เท่ากันเสมอ</li>
+      <li>2 ใบดอกหรือเลขเดียวกัน 2 เด้ง · 3 ใบดอกเดียวกัน 3 เด้ง</li>
     </ul>
-    <h2>เด้ง</h2>
+    <h2>บนโต๊ะ</h2>
     <ul>
-      <li>2 ใบ ดอกเดียวกันหรือเลขเดียวกัน: 2 เด้ง</li>
-      <li>3 ใบ ดอกเดียวกัน: 3 เด้ง</li>
-      <li>ฝ่ายชนะได้เงินเดิมพันคูณเด้งของมือตัวเอง</li>
+      <li>โต๊ะหนึ่งมีได้ 10 ขา นับรวมเจ้ามือ</li>
+      <li>ถ้ายังมีที่ว่าง ผู้เล่นเพิ่มขาของตัวเองได้ คนละไม่เกิน 3 ขา</li>
+      <li><b>ขาบ๊วย</b>: เจ้ามือเพิ่มขาที่ไม่มีเจ้าของ ใครจะลงเท่าไหร่ก็ได้ คนที่ลงเห็นไพ่และโหวตว่าจะจั่วหรือไม่ (เสียงข้างมาก ถ้าเท่ากันดูยอดเงินที่ลง) ได้เสียแบ่งตามเงินที่ลง</li>
+      <li><b>โชว์ไพ่</b>: แตะไพ่ของตัวเอง 1 ใบเพื่อเปิดให้ทุกคนเห็น ปิดกลับไม่ได้</li>
+      <li><b>ตรวจ</b>: ก่อนตัดสินใจจั่ว เจ้ามือเลือกเปิดเทียบกับขาที่จั่วครบ 3 ใบแล้วได้ทีละขา ตามลำดับที่อยากได้</li>
     </ul>
-    <h2>บอทเล่นยังไง</h2>
+    <h2>บอท</h2>
     <ul>
-      <li>3 แต้มลงไปจั่วเสมอ, 4 แต้มจั่วบ้าง, 5 แต้มจั่วนาน ๆ ครั้ง, 6 ขึ้นไปไม่จั่ว</li>
-      <li>บอทเจ้ามือกล้าจั่วมากกว่าผู้เล่นนิดหน่อย</li>
-      <li>กด "ดูไพ่บอท" เพื่อดูว่าบอทตัดสินใจจากไพ่อะไร</li>
+      <li>3 แต้มลงไปจั่วเสมอ, 4 จั่วบ้าง, 5 จั่วนาน ๆ ครั้ง, 6 ขึ้นไปไม่จั่ว</li>
+      <li>บอทเจ้ามือที่มี 5 แต้มขึ้นไปจะตรวจขาสามใบก่อน</li>
     </ul>
     <p class="mut">ใช้ชิปสมมติเท่านั้น ไม่เกี่ยวกับเงินจริง</p>
     <button class="btn pri wide" id="rclose">ปิด</button>
@@ -201,19 +226,19 @@ const firebaseConfig = {
   appId: "1:996420836727:web:4b3e47b05c2e349fbed572"
 };
 /* =========================== */
-// โหลด Firebase แบบไม่บังคับ ถ้าโหลดไม่ได้ โหมดบอทยังเล่นได้
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-let fdoc, getDoc, setDoc, onSnapshot;
+let fdoc, getDoc, setDoc, updateDoc, onSnapshot;
 {
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (Number(n) || 0).toLocaleString('th-TH');
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const clone = o => JSON.parse(JSON.stringify(o));
 
-const START = 1000, MAXP = 8, BETS = [10, 20, 50, 100, 200, 500];
+const START = 1000, MAXLEGS = 10, MAXPPL = 10, MAXOWN = 3, BETS = [10, 20, 50, 100, 200, 500];
 const CHIPC = {10:'#2f6fd6', 20:'#1f9d6a', 50:'#d13b4b', 100:'#22262c', 200:'#7c4dbd', 500:'#c9952b'};
-const BOTN = ['บอทหมี', 'บอทแมว', 'บอทเสือ', 'บอทนกฮูก', 'บอทจิ้งจอก'];
+const BOTN = ['บอทหมี', 'บอทแมว', 'บอทเสือ', 'บอทนกฮูก', 'บอทจิ้งจอก', 'บอทกระต่าย', 'บอทช้าง', 'บอทเป็ด', 'บอทลิง'];
 const SYM = {S:'♠', H:'♥', D:'♦', C:'♣'};
 const CARD_RE = /^(A|[2-9]|10|J|Q|K)[SHDC]$/;
 const ICON = {
@@ -224,8 +249,9 @@ const ICON = {
 
 let fs = null, uid = null, me = null, installEvt = null, onlineErr = '', onlineReady = false;
 let mode = 'online', status = 'lobby';
-let code = null, room = null, unsub = null, busy = false, note = '', force = false, lastKey = '', loadTimer = null;
-let nick = store.get('pd-nick') || '', nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTimer = null;
+let code = null, room = null, unsub = null, busy = false, note = '', force = false, lastKey = '', loadTimer = null, sel = null;
+let nick = store.get('pd-nick') || '', avatar = store.get('pd-avatar') || '';
+let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTimer = null, botTried = new Set();
 
 /* ---------- rules engine ---------- */
 const rk = c => c.slice(0, -1), su = c => c.slice(-1);
@@ -252,6 +278,7 @@ const label = h => h.name + (h.deng > 1 ? ' · ' + h.deng + ' เด้ง' : ''
 const cmp = (a, b) => a.cat !== b.cat ? (a.cat > b.cat ? 1 : -1) : a.cat === 0 ? Math.sign(a.pts - b.pts) : 0;
 const valid = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CARD_RE.test(c)).slice(0, 3);
 const cardsOf = h => valid(h && h.cards).slice(0, h && h.drew ? 3 : 2);
+const isPok = h => evalHand(valid(h && h.cards).slice(0, 2)).pok;
 function deck() {
   const d = [];
   for (const s of 'SHDC') for (const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']) d.push(r + s);
@@ -259,37 +286,75 @@ function deck() {
   for (let i = d.length - 1; i > 0; i--) { const j = rnd[i] % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
   return d;
 }
-function settle(r, hands, ids, bets) {
-  const d = r.dealer, dc = cardsOf(hands[d]), dh = evalHand(dc);
-  const results = {}, players = {}; let dsum = 0;
-  ids.filter(id => id !== d).forEach(id => {
-    const pc = cardsOf(hands[id]), ph = evalHand(pc), bet = +(bets && bets[id]) || 0, c = cmp(ph, dh);
-    const delta = c > 0 ? bet * ph.deng : c < 0 ? -bet * dh.deng : 0;
-    results[id] = {delta, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph)};
-    players[id] = {chips: (+(r.players[id] && r.players[id].chips) || 0) + delta};
-    dsum -= delta;
-  });
-  results[d] = {delta: dsum, out: dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie', cards: dc, label: label(dh)};
-  players[d] = {chips: (+(r.players[d] && r.players[d].chips) || 0) + dsum};
-  return {results, players};
+
+/* ---------- table model: legs ---------- */
+// ขาหลักของผู้เล่น id = player id · ขาเพิ่ม id = "<pid>~2" · ขาบ๊วย id = "b1" · มือเจ้ามือ = "D"
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const active = r => Object.entries(r.players || {}).filter(([, p]) => p && p.active).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0)).map(([id]) => id);
+const pname = id => (room && room.players && room.players[id] && room.players[id].name) || 'ผู้เล่น';
+const backers = (r, id) => Object.entries((r.phase === 'betting' ? r.buoyBets : r.roundBuoy) && (r.phase === 'betting' ? r.buoyBets : r.roundBuoy)[id] || {}).filter(([, a]) => +a > 0);
+const buoySum = (r, id) => backers(r, id).reduce((a, [, v]) => a + +v, 0);
+function legList(r) {
+  if (r.phase !== 'betting') return (r.inRound || []).map(id => Object.assign({id}, (r.legMeta || {})[id] || {}));
+  const L = [];
+  active(r).filter(id => id !== r.dealer).forEach(id => L.push({id, owner: id, n: 1}));
+  Object.entries(r.extra || {}).filter(([, v]) => v && v.on && v.owner !== r.dealer && r.players[v.owner] && r.players[v.owner].active)
+    .sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).forEach(([k, v]) => L.push({id: k, owner: v.owner, n: v.n}));
+  Object.entries(r.buoys || {}).filter(([, v]) => v && v.on).sort((a, b) => a[1].n - b[1].n).forEach(([k, v]) => L.push({id: k, owner: '', buoy: true, n: v.n}));
+  return L;
+}
+const legName = (r, L) => L.buoy ? 'ขาบ๊วย ' + L.n : (L.name && r.phase !== 'betting' ? L.name : pname(L.owner) + (L.n > 1 ? ' · ขา ' + L.n : ''));
+function buoyVote(r, id) {
+  const bs = backers(r, id), v = (r.votes || {})[id] || {};
+  const voted = bs.filter(([p]) => typeof v[p] === 'boolean');
+  let yes = 0, no = 0, ym = 0, nm = 0;
+  voted.forEach(([p, a]) => { if (v[p]) { yes++; ym += +a; } else { no++; nm += +a; } });
+  const drew = yes !== no ? yes > no : ym > nm;
+  return {complete: isPok(r.hands[id]) || (bs.length > 0 && voted.length === bs.length), drew: isPok(r.hands[id]) ? false : drew, yes, no, total: bs.length};
+}
+function legDone(r, id) { const m = (r.legMeta || {})[id] || {}; return m.buoy ? buoyVote(r, id).complete : !!(r.hands[id] && r.hands[id].done); }
+function legDrew(r, id) { const m = (r.legMeta || {})[id] || {}; return m.buoy ? buoyVote(r, id).drew : !!(r.hands[id] && r.hands[id].drew); }
+// เทียบขาหนึ่งกับเจ้ามือ คืนผล + ยอดได้เสียของแต่ละคน (acc)
+function settleLeg(r, id, dCards, drew, acc) {
+  const m = (r.legMeta || {})[id] || {}, h = Object.assign({}, r.hands[id], {drew});
+  const pc = cardsOf(h), ph = evalHand(pc), dh = evalHand(dCards), c = cmp(ph, dh);
+  const mult = c > 0 ? ph.deng : c < 0 ? -dh.deng : 0;
+  let total = 0;
+  if (m.buoy) for (const [p, a] of Object.entries((r.roundBuoy || {})[id] || {})) { if (+a > 0) { const d = +a * mult; acc[p] = (acc[p] || 0) + d; total += d; } }
+  else { total = (+(r.roundBets || {})[id] || 0) * mult; acc[m.owner] = (acc[m.owner] || 0) + total; }
+  acc[r.dealer] = (acc[r.dealer] || 0) - total;
+  return {delta: total, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph), mult};
+}
+const chipsPatch = (r, acc) => Object.fromEntries(Object.entries(acc).filter(([p]) => r.players[p]).map(([p, d]) => [p, {chips: (+r.players[p].chips || 0) + d}]));
+function finalPatch(r, dDrew) {
+  const dh = Object.assign({}, r.hands.D, {drew: dDrew}), dc = cardsOf(dh), acc = {}, results = {};
+  let dsum = 0;
+  Object.values(r.results || {}).forEach(x => { if (x && x.leg) dsum -= x.delta; });
+  (r.inRound || []).forEach(id => { if (r.results && r.results[id]) return; const res = settleLeg(r, id, dc, legDrew(r, id), acc); res.leg = 1; results[id] = res; dsum -= res.delta; });
+  results.D = {delta: dsum, out: dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie', cards: dc, label: label(evalHand(dc))};
+  const hands = {D: {drew: dDrew, done: true}};
+  (r.inRound || []).forEach(id => { if ((r.legMeta[id] || {}).buoy) hands[id] = {drew: legDrew(r, id), done: true}; });
+  return {phase: 'result', hands, results, players: chipsPatch(r, acc)};
 }
 
-/* ---------- storage: online (Firestore) or solo (in this browser) ---------- */
-const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+/* ---------- storage: online (Firestore) or solo ---------- */
 function merge(t, p) { for (const k in p) { if (isObj(p[k]) && isObj(t[k])) merge(t[k], p[k]); else t[k] = isObj(p[k]) ? merge({}, p[k]) : Array.isArray(p[k]) ? p[k].slice() : p[k]; } return t; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 const errText = e => e && e.code === 'permission-denied' ? 'ฐานข้อมูลไม่อนุญาตให้บันทึก' : e && e.code === 'resource-exhausted' ? 'โควตาฟรีของ Firebase วันนี้เต็มแล้ว' : 'เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง';
 const ref = c => fdoc(fs, 'rooms', c);
-async function upd(patch) {
+// replace=true แทนที่ทั้งฟิลด์บนสุด (ใช้ตอนเริ่มตาใหม่) · ปกติจะผสานเฉพาะส่วนที่เปลี่ยน
+async function upd(patch, replace) {
   if (mode === 'solo') {
-    merge(room, patch);
+    if (replace) Object.assign(room, clone(patch)); else merge(room, clone(patch));
     store.set('pd-solo', JSON.stringify(room));
-    render(); botTick(); return;
+    render(); botTick(); return true;
   }
-  if (busy || !code) return;
+  if (busy || !code) return false;
   busy = true; render();
-  try { await setDoc(ref(code), patch, {merge: true}); } catch (e) { toast(errText(e)); }
+  let ok = true;
+  try { if (replace) await updateDoc(ref(code), patch); else await setDoc(ref(code), patch, {merge: true}); } catch (e) { ok = false; toast(errText(e)); }
   busy = false; render();
+  return ok;
 }
 const genCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(4); crypto.getRandomValues(r); return [...r].map(x => a[x % a.length]).join(''); };
 function readNick() {
@@ -297,6 +362,7 @@ function readNick() {
   if (!v) { toast('ใส่ชื่อก่อนนะ'); $('#nick') && $('#nick').focus(); return null; }
   nick = v; store.set('pd-nick', v); return v;
 }
+const meP = () => Object.assign({name: nick, active: true}, avatar ? {avatar} : {});
 function needOnline() { if (onlineReady) return true; toast(onlineErr || 'กำลังเชื่อมต่อเซิร์ฟเวอร์ รอสักครู่'); return false; }
 async function createRoom() {
   if (!readNick() || !needOnline() || busy) return;
@@ -304,11 +370,10 @@ async function createRoom() {
   try {
     let c;
     for (let i = 0; i < 5; i++) { c = genCode(); if (!(await getDoc(ref(c))).exists()) break; }
-    await setDoc(ref(c), {code: c, created: Date.now(), dealer: uid, phase: 'betting', round: 1, inRound: [], bets: {}, hands: {}, results: {},
-      players: {[uid]: {name: nick, chips: START, joined: Date.now(), active: true, refills: 0}}});
-    enter(c);
-  } catch (e) { toast(errText(e)); }
-  busy = false;
+    await setDoc(ref(c), {code: c, created: Date.now(), dealer: uid, phase: 'betting', round: 1, inRound: [], bets: {}, extra: {}, buoys: {}, buoyBets: {}, hands: {}, results: {}, votes: {},
+      players: {[uid]: Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}});
+    busy = false; enter(c);
+  } catch (e) { busy = false; toast(errText(e)); }
 }
 async function joinRoom(c, silent) {
   c = String(c || '').trim().toUpperCase();
@@ -319,13 +384,13 @@ async function joinRoom(c, silent) {
     if (!s.exists()) { if (!silent) toast('ไม่พบห้อง ' + c); store.set('pd-room', ''); return; }
     const d = s.data(), mine = d.players && d.players[uid];
     const n = Object.values(d.players || {}).filter(p => p && p.active).length;
-    if (!mine && n >= MAXP) { toast('ห้องเต็มแล้ว (' + MAXP + ' คน)'); return; }
-    await setDoc(ref(c), {players: {[uid]: mine ? {name: nick, active: true} : {name: nick, chips: START, joined: Date.now(), active: true, refills: 0}}}, {merge: true});
+    if (!mine && n >= MAXPPL) { toast('ห้องเต็มแล้ว (' + MAXPPL + ' คน)'); return; }
+    await setDoc(ref(c), {players: {[uid]: mine ? meP() : Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}}, {merge: true});
     enter(c);
   } catch (e) { if (!silent) toast(errText(e)); }
 }
 function enter(c) {
-  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = '';
+  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = ''; sel = null;
   try { history.replaceState(null, '', '#' + c); } catch (e) {}
   if (unsub) unsub();
   clearTimeout(loadTimer);
@@ -334,8 +399,7 @@ function enter(c) {
     if (!s.metadata.fromCache) { clearTimeout(loadTimer); note = ''; }
     if (!s.exists()) { if (!s.metadata.fromCache) { toast('ห้องนี้ไม่มีแล้ว'); toLobby(); } return; }
     room = s.data();
-    // ระหว่างตา ใช้เจ้ามือและเดิมพันที่ล็อกไว้ตอนแจกไพ่
-    if (room.phase !== 'betting') { if (room.roundDealer) room.dealer = room.roundDealer; if (room.roundBets) room.bets = room.roundBets; }
+    if (room.phase !== 'betting' && room.roundDealer) room.dealer = room.roundDealer;
     render();
   }, () => { clearTimeout(loadTimer); note = 'การเชื่อมต่อห้องหลุด รีเฟรชหน้าเพื่อเข้าใหม่'; render(); });
   render();
@@ -343,7 +407,7 @@ function enter(c) {
 function toLobby() {
   if (unsub) unsub(); unsub = null; clearTimeout(botTimer);
   if (mode === 'online') store.set('pd-room', '');
-  code = null; room = null; mode = 'online'; me = uid; status = 'lobby';
+  code = null; room = null; mode = 'online'; me = uid; status = 'lobby'; sel = null;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   render();
 }
@@ -351,15 +415,15 @@ function toLobby() {
 /* ---------- solo mode with bots ---------- */
 function startSolo(resume) {
   if (!readNick()) return;
-  clearTimeout(botTimer);
-  mode = 'solo'; me = 'you'; code = null; status = 'room'; showBots = false;
+  clearTimeout(botTimer); botTried = new Set();
+  mode = 'solo'; me = 'you'; code = null; status = 'room'; showBots = false; sel = null;
   let saved = null;
   if (resume) { try { saved = JSON.parse(store.get('pd-solo') || 'null'); } catch (e) {} }
-  if (saved && saved.players && saved.players.you) { room = saved; room.players.you.name = nick; }
+  if (saved && saved.players && saved.players.you && saved.extra) { room = saved; Object.assign(room.players.you, meP()); }
   else {
-    const t = Date.now(), players = {you: {name: nick, chips: START, joined: t, active: true, refills: 0}};
+    const t = Date.now(), players = {you: Object.assign(meP(), {chips: START, joined: t, refills: 0})};
     for (let i = 1; i <= nBots; i++) players['bot' + i] = {name: BOTN[i - 1], chips: START, joined: t + i, active: true, refills: 0, bot: true};
-    room = {code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, inRound: [], bets: {}, hands: {}, results: {}, players};
+    room = {code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, inRound: [], bets: {}, extra: {}, buoys: {}, buoyBets: {}, hands: {}, results: {}, votes: {}, players};
   }
   store.set('pd-solo', JSON.stringify(room));
   render(); botTick();
@@ -374,62 +438,128 @@ function botDraw(h, dealer) {
   if (p === 5) return x < (dealer ? .35 : .2);
   return false;
 }
-function botTick() { if (mode !== 'solo') return; clearTimeout(botTimer); botTimer = setTimeout(botStep, 650 + Math.random() * 550); }
+const once = k => { if (botTried.has(k)) return false; botTried.add(k); return true; };
+function botTick() { if (mode !== 'solo') return; clearTimeout(botTimer); botTimer = setTimeout(botStep, 600 + Math.random() * 500); }
 function botStep() {
   const r = room; if (mode !== 'solo' || !r) return;
-  const bots = Object.keys(r.players).filter(isBot);
+  const bots = Object.keys(r.players).filter(isBot), rd = r.round;
   if (r.phase === 'betting') {
+    if (isBot(r.dealer) && once(rd + ':addbuoy') && Math.random() < .5 && 1 + legList(r).length < MAXLEGS) return addBuoy();
     const id = bots.find(b => b !== r.dealer && !(+r.bets[b] > 0));
-    if (!id) return;
-    const p = r.players[id];
-    if ((+p.chips || 0) < 10) return upd({players: {[id]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}});
-    const opts = [10, 20, 50, 100, 200].filter(v => v <= p.chips / 3 || v === 10);
-    return upd({bets: {[id]: opts[Math.floor(Math.random() * opts.length)]}});
+    if (id) {
+      const p = r.players[id];
+      if ((+p.chips || 0) < 10) return upd({players: {[id]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}});
+      const opts = [10, 20, 50, 100, 200].filter(v => v <= p.chips / 3 || v === 10);
+      return upd({bets: {[id]: opts[Math.floor(Math.random() * opts.length)]}});
+    }
+    for (const L of legList(r).filter(l => l.buoy)) for (const b of bots) {
+      if (b === r.dealer || !once(rd + ':' + L.id + ':' + b)) continue;
+      if (Math.random() < .5) return upd({buoyBets: {[L.id]: {[b]: [10, 20, 50][Math.floor(Math.random() * 3)]}}});
+    }
+    return;
   }
   if (r.phase === 'playing') {
     const ids = r.inRound || [];
-    const id = ids.find(b => b !== r.dealer && isBot(b) && !r.hands[b].done);
+    const id = ids.find(l => (r.legMeta[l] || {}).owner && isBot(r.legMeta[l].owner) && !r.hands[l].done);
     if (id) return upd({hands: {[id]: {drew: botDraw(r.hands[id], false), done: true}}});
-    if (isBot(r.dealer) && ids.every(b => b === r.dealer || r.hands[b].done)) dealerAct(botDraw(r.hands[r.dealer], true), r.dealer);
+    for (const l of ids.filter(l => (r.legMeta[l] || {}).buoy && !isPok(r.hands[l]))) {
+      const b = backers(r, l).map(([p]) => p).find(p => isBot(p) && typeof ((r.votes || {})[l] || {})[p] !== 'boolean');
+      if (b) return upd({votes: {[l]: {[b]: botDraw(r.hands[l], false)}}});
+    }
+    if (isBot(r.dealer) && ids.every(l => legDone(r, l))) {
+      const dpts = evalHand(valid(r.hands.D.cards).slice(0, 2)).pts;
+      const chk = ids.find(l => !r.results[l] && legDrew(r, l));
+      if (chk && dpts >= 5) return checkLeg(chk, r.dealer);
+      upd(finalPatch(r, botDraw(r.hands.D, true)));
+    }
   }
 }
 
 /* ---------- game actions ---------- */
-const active = r => Object.entries(r.players || {}).filter(([, p]) => p && p.active).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0)).map(([id]) => id);
-const pname = id => (room && room.players && room.players[id] && room.players[id].name) || 'ผู้เล่น';
-function deal(by) {
+async function deal(by) {
   const r = room;
   if (r.dealer !== by || r.phase !== 'betting') return;
-  const ps = active(r).filter(id => id !== r.dealer && (+(r.bets && r.bets[id]) || 0) > 0);
-  if (!ps.length) return toast('ยังไม่มีใครลงเดิมพัน');
-  const ids = [...ps, r.dealer], d = deck(), hands = {}, roundBets = {};
-  ps.forEach(id => { roundBets[id] = +r.bets[id]; });
-  ids.forEach(id => { const cards = d.splice(0, 3); hands[id] = {cards, drew: false, done: !!evalHand(cards.slice(0, 2)).pok}; });
-  const patch = {phase: 'playing', inRound: ids, hands, roundDealer: r.dealer, roundBets};
-  if (hands[r.dealer].done) Object.assign(patch, settle(r, hands, ids, roundBets), {phase: 'result'});
-  force = false;
-  upd(patch);
+  const L = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).slice(0, MAXLEGS - 1);
+  if (!L.length) return toast('ยังไม่มีใครลงเดิมพัน');
+  const d = deck(), hands = {}, legMeta = {}, roundBets = {}, roundBuoy = {};
+  L.forEach(l => {
+    const cards = d.splice(0, 3);
+    hands[l.id] = {cards, drew: false, done: !!evalHand(cards.slice(0, 2)).pok, shown: -1};
+    legMeta[l.id] = {owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)};
+    if (l.buoy) roundBuoy[l.id] = Object.fromEntries(backers(r, l.id).map(([p, a]) => [p, +a])); else roundBets[l.id] = +r.bets[l.id];
+  });
+  hands.D = {cards: d.splice(0, 3), drew: false, done: false, shown: -1};
+  const patch = {phase: 'playing', inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}};
+  force = false; sel = null;
+  if (!(await upd(patch, true))) return;
+  if (isPok(hands.D)) { const nr = Object.assign(clone(r), clone(patch)); await upd(finalPatch(nr, false)); }
 }
-function dealerAct(drawIt, by) {
+function checkLeg(id, by) {
   const r = room;
-  if (r.dealer !== by || r.phase !== 'playing') return;
-  const hands = Object.assign({}, r.hands, {[by]: Object.assign({}, r.hands[by], {drew: drawIt, done: true})});
-  upd(Object.assign({hands: {[by]: {drew: drawIt, done: true}}, phase: 'result'}, settle(r, hands, r.inRound || [], r.roundBets || r.bets)));
+  if (r.dealer !== by || r.phase !== 'playing' || (r.results || {})[id] || !legDone(r, id) || !legDrew(r, id) || r.hands.D.done) return;
+  const acc = {}, res = settleLeg(r, id, valid(r.hands.D.cards).slice(0, 2), true, acc);
+  res.leg = 1;
+  const p = {results: {[id]: res}, players: chipsPatch(r, acc)};
+  if ((r.legMeta[id] || {}).buoy) p.hands = {[id]: {drew: true, done: true}};
+  upd(p);
 }
+function addBuoy() {
+  const r = room;
+  if (r.phase !== 'betting') return;
+  if (1 + legList(r).length >= MAXLEGS) return toast('โต๊ะเต็ม 10 ขาแล้ว');
+  const used = Object.values(r.buoys || {}).filter(v => v && v.on).map(v => v.n);
+  let n = 1; while (used.includes(n)) n++;
+  upd({buoys: {['b' + n]: {n, on: true}}});
+}
+function addLeg() {
+  const r = room;
+  if (r.phase !== 'betting' || r.dealer === me) return;
+  if (1 + legList(r).length >= MAXLEGS) return toast('โต๊ะเต็ม 10 ขาแล้ว');
+  const mine = Object.entries(r.extra || {}).filter(([, v]) => v && v.on && v.owner === me).map(([, v]) => v.n);
+  if (mine.length + 1 >= MAXOWN) return toast('เล่นได้คนละไม่เกิน ' + MAXOWN + ' ขา');
+  let n = 2; while (mine.includes(n)) n++;
+  sel = me + '~' + n;
+  upd({extra: {[sel]: {owner: me, n, on: true, t: Date.now()}}});
+}
+const myGain = r => {
+  let g = 0;
+  for (const [id, x] of Object.entries(r.results || {})) {
+    if (!x) continue;
+    if (id === 'D') { if (r.dealer === me) g += +x.delta || 0; continue; }
+    const m = (r.legMeta || {})[id] || {};
+    if (m.buoy) g += (+((r.roundBuoy || {})[id] || {})[me] || 0) * (+x.mult || 0);
+    else if (m.owner === me) g += +x.delta || 0;
+  }
+  return g;
+};
 const acts = {
-  bet: v => room.phase === 'betting' && room.dealer !== me && upd({bets: {[me]: +v}}),
+  sel: v => { sel = v; render(); },
+  bet: v => {
+    const r = room; if (r.phase !== 'betting' || !sel) return;
+    const L = legList(r).find(l => l.id === sel); if (!L) return;
+    if (L.buoy) { if (r.dealer === me) return toast('เจ้ามือลงขาบ๊วยไม่ได้'); upd({buoyBets: {[sel]: {[me]: +v}}}); }
+    else if (L.owner === me) upd({bets: {[sel]: +v}});
+  },
+  addleg: addLeg,
+  dropleg: () => { if (room.phase === 'betting' && sel && sel.startsWith(me + '~')) { const id = sel; sel = me; upd({extra: {[id]: {on: false}}, bets: {[id]: 0}}); } },
+  addbuoy: addBuoy,
+  dropbuoy: () => { if (room.phase === 'betting' && room.dealer === me && sel && /^b\d+$/.test(sel)) { const id = sel; sel = null; upd({buoys: {[id]: {on: false}}}); } },
   deal: () => deal(me),
   botdeal: () => mode === 'solo' && isBot(room.dealer) && deal(room.dealer),
-  draw: () => upd({hands: {[me]: {drew: true, done: true}}}),
-  stand: () => upd({hands: {[me]: {drew: false, done: true}}}),
-  ddraw: () => dealerAct(true, me),
-  dstand: () => dealerAct(false, me),
+  draw: () => sel && upd({hands: {[sel]: {drew: true, done: true}}}),
+  stand: () => sel && upd({hands: {[sel]: {drew: false, done: true}}}),
+  vote: v => sel && upd({votes: {[sel]: {[me]: v === '1'}}}),
+  show: v => { const [id, i] = String(v).split('|'); const h = room.hands[id]; if (room.phase === 'playing' && h && !(h.shown >= 0)) upd({hands: {[id]: {shown: +i}}}); },
+  check: v => checkLeg(v, me),
+  ddraw: () => { const r = room; if (r.dealer === me && r.phase === 'playing') upd(finalPatch(r, true)); },
+  dstand: () => { const r = room; if (r.dealer === me && r.phase === 'playing') upd(finalPatch(r, false)); },
   force: () => { force = true; render(); },
   next: () => {
-    if (!((room.dealer === me || mode === 'solo') && room.phase === 'result')) return;
-    const patch = {phase: 'betting', round: (+room.round || 1) + 1};
-    if (mode === 'solo') { patch.bets = {}; Object.keys(room.players).filter(isBot).forEach(b => { patch.bets[b] = 0; }); }
-    upd(patch);
+    const r = room;
+    if (!((r.dealer === me || mode === 'solo') && r.phase === 'result')) return;
+    const patch = {phase: 'betting', round: (+r.round || 1) + 1, inRound: [], hands: {}, results: {}, votes: {}, buoys: {}, buoyBets: {}};
+    if (mode === 'solo') patch.bets = Object.fromEntries(Object.entries(r.bets || {}).filter(([k]) => !isBot(k.split('~')[0])));
+    sel = null; upd(patch, true);
   },
   claim: () => upd(room.phase === 'betting' ? {dealer: me} : {dealer: me, roundDealer: me, phase: 'betting'}),
   givebot: () => mode === 'solo' && room.phase === 'betting' && upd({dealer: Object.keys(room.players).find(isBot)}),
@@ -442,6 +572,7 @@ const acts = {
   },
   install: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); },
   rules: () => { $('#rules').hidden = false; $('#rclose').focus(); },
+  pick: () => { keepInputs(); $('#avfile').click(); },
   create: createRoom,
   join: () => joinRoom($('#code').value),
   solo: () => startSolo(false),
@@ -451,83 +582,155 @@ const acts = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
-  if (b && !b.disabled && acts[b.dataset.a]) acts[b.dataset.a](b.dataset.v);
+  if (b && !b.disabled && acts[b.dataset.a]) { e.stopPropagation(); acts[b.dataset.a](b.dataset.v); }
 });
 document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rules').hidden = true; if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); acts.join(); } });
 $('#rclose').onclick = () => { $('#rules').hidden = true; };
 $('#rules').onclick = e => { if (e.target.id === 'rules') e.target.hidden = true; };
+// รูปโปรไฟล์: ตัดเป็นสี่เหลี่ยมจัตุรัส ย่อเหลือ 96px
+$('#avfile').onchange = e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 96;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96);
+    avatar = c.toDataURL('image/jpeg', .72); store.set('pd-avatar', avatar); URL.revokeObjectURL(url); render();
+  };
+  img.onerror = () => toast('อ่านรูปนี้ไม่ได้ ลองรูปอื่น');
+  img.src = url; e.target.value = '';
+};
 
 /* ---------- view ---------- */
 let fresh = false;
 const hue = id => { let h = 7; for (const ch of String(id)) h = (h * 131 + ch.charCodeAt(0) * 47) % 360; return h; };
-const cardH = (c, i) => `<div class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="${esc(c)}"><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></div>`;
+function avH(pid, size) {
+  const p = (room && room.players && room.players[pid]) || {}, name = p.name || '?';
+  const img = typeof p.avatar === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(p.avatar) ? `<img src="${p.avatar}" alt="">` : esc([...name.replace(/^บอท/, '')][0] || '?');
+  return `<span class="av" style="--h:${hue(pid)};${size ? '--s:' + size + 'px' : ''}">${img}</span>`;
+}
+const buoyAv = size => `<span class="av buoy" style="${size ? '--s:' + size + 'px' : ''}">บ๊</span>`;
+function cardH(c, i, opt) {
+  return `<${opt && opt.act ? 'button' : 'div'} class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${fresh ? 'in' : ''} ${opt && opt.shown ? 'shown' : ''} ${opt && opt.act ? 'can' : ''}" style="--i:${i}" ${opt && opt.act ? `data-a="show" data-v="${esc(opt.act)}" aria-label="โชว์ไพ่ใบนี้"` : `aria-label="${esc(c)}"`}><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></${opt && opt.act ? 'button' : 'div'}>`;
+}
 const backH = i => `<div class="card back ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="ไพ่คว่ำ"></div>`;
-function seatH(id, kind) {
-  const r = room, p = r.players[id] || {}, isD = id === r.dealer, inR = (r.inRound || []).includes(id);
-  const bet = (r.phase === 'betting' || inR) ? (+(r.bets && r.bets[id]) || 0) : 0;
-  let cards = '', lab = '', hot = false, st = '', res = '', cls = '';
-  if (r.phase === 'result' && inR && r.results && r.results[id]) {
-    const R = r.results[id], cs = valid(R.cards), d = +R.delta || 0;
-    cards = cs.map(cardH).join(''); lab = R.label || ''; hot = cs.length && evalHand(cs).cat > 0;
-    cls = d > 0 ? 'win' : d < 0 ? 'lose' : '';
-    if (kind !== 'big') res = `<span class="dp ${d > 0 ? 'win' : d < 0 ? 'lose' : 'tie'}">${d > 0 ? '+' : ''}${fmt(d)}</span>`;
-  } else if (r.phase === 'playing' && inR && r.hands && r.hands[id]) {
-    const h = r.hands[id], cs = cardsOf(h), two = cs.length >= 2 ? evalHand(cs.slice(0, 2)) : {};
-    const show = id === me || two.pok || (mode === 'solo' && showBots && isBot(id));
-    cards = cs.map((c, i) => show ? cardH(c, i) : backH(i)).join('');
-    if (show && cs.length >= 2) { const e = evalHand(cs); lab = label(e); hot = e.cat > 0; }
-    st = isD ? (id === me ? '' : 'รอเปิดไพ่') : two.pok ? 'ป๊อก! เปิดไพ่แล้ว' : h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…';
-  } else if (r.phase !== 'betting' && !inR) st = 'ไม่ได้ลงตานี้';
-  else if (r.phase === 'betting') { st = isD ? 'รอแจกไพ่' : bet ? 'พร้อม' : 'ยังไม่วางเดิมพัน'; cards = kind === 'mini' ? '' : '<div class="slot"></div><div class="slot"></div>'; }
-  const name = p.name || 'ผู้เล่น';
-  return `<div class="seat ${kind} ${cls} ${p.active ? '' : 'away'}">
-    <div class="sh"><span class="av" style="--h:${hue(id)}">${esc([...name.replace(/^บอท/, '')][0] || '?')}</span>
-      <div class="nm"><b>${esc(name)}</b><span class="sub">ชิป <span class="num">${fmt(p.chips)}</span>${!isD && bet ? ` · ลง <span class="num">${fmt(bet)}</span>` : ''}${p.refills ? ` · เติม ${fmt(p.refills)}` : ''}</span></div>
-      <div class="tags">${isD ? '<span class="tag d">เจ้ามือ</span>' : ''}${id === me ? '<span class="tag me">คุณ</span>' : ''}${p.bot && kind !== 'mini' ? '<span class="tag bot">บอท</span>' : ''}${p.active ? '' : '<span class="tag">ออกแล้ว</span>'}</div></div>
-    ${cards ? `<div class="cards">${cards}</div>` : ''}
-    ${lab || res || st ? `<div class="sf">${lab ? `<span class="lab ${hot ? 'hot' : ''}">${esc(lab)}</span>` : ''}${st ? `<span class="st">${esc(st)}</span>` : ''}${res}</div>` : ''}
+// ไพ่ของขาหนึ่ง: ใครเห็นอะไรบ้าง
+function handH(r, id, mineSide) {
+  const res = (r.results || {})[id];
+  if (res) return valid(res.cards).map((c, i) => cardH(c, i)).join('');
+  const h = r.hands[id]; if (!h) return '';
+  const cs = cardsOf(h), m = (r.legMeta || {})[id] || {};
+  const mineLeg = id === 'D' ? r.dealer === me : m.owner === me;
+  const backed = m.buoy && +(((r.roundBuoy || {})[id] || {})[me] || 0) > 0;
+  const all = mineLeg || backed || isPok(h) || (mode === 'solo' && showBots && (id === 'D' ? isBot(r.dealer) : (m.buoy || isBot(m.owner))));
+  const canShow = mineSide && mineLeg && !(h.shown >= 0) && r.phase === 'playing';
+  return cs.map((c, i) => all || h.shown === i ? cardH(c, i, {shown: h.shown === i, act: canShow && i < 2 ? id + '|' + i : ''}) : backH(i)).join('');
+}
+function legStatus(r, id) {
+  const res = (r.results || {})[id];
+  if (res) return {lab: res.label, hot: evalHand(valid(res.cards)).cat > 0, dp: res.delta, out: res.out};
+  if (r.phase === 'betting') return {};
+  const h = r.hands[id], m = (r.legMeta || {})[id] || {};
+  if (isPok(h)) return {lab: evalHand(valid(h.cards).slice(0, 2)).name, hot: true, st: 'ป๊อก!'};
+  const mineLeg = m.owner === me || (m.buoy && +(((r.roundBuoy || {})[id] || {})[me] || 0) > 0);
+  const lab = mineLeg ? label(evalHand(cardsOf(h))) : '';
+  if (m.buoy) { const v = buoyVote(r, id); return {lab, st: v.complete ? (v.drew ? 'มติ: จั่ว' : 'มติ: ไม่จั่ว') : `โหวต ${v.yes + v.no}/${v.total}`}; }
+  return {lab, st: h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…'};
+}
+const dpH = s => s.dp == null ? '' : `<span class="dp ${s.dp > 0 ? 'win' : s.dp < 0 ? 'lose' : 'tie'}">${s.dp > 0 ? '+' : ''}${fmt(s.dp)}</span>`;
+function tileH(r, L) {
+  const s = legStatus(r, L.id), name = legName(r, L);
+  const amt = L.buoy ? buoySum(r, L.id) : +((r.phase === 'betting' ? r.bets : r.roundBets) || {})[L.id] || 0;
+  const p = L.buoy ? null : (r.players[L.owner] || {});
+  const meta = L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
+  const canCheck = r.dealer === me && r.phase === 'playing' && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
+  const tap = L.buoy && r.dealer !== me && (r.phase === 'betting' || +(((r.roundBuoy || {})[L.id] || {})[me] || 0) > 0) || (L.buoy && r.dealer === me && r.phase === 'betting');
+  const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
+  const cards = r.phase === 'betting' ? '' : handH(r, L.id, false);
+  return `<div class="tile ${cls}" ${tap ? `data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0"` : ''}>
+    <div class="th">${L.buoy ? buoyAv(24) : avH(L.owner, 24)}<b>${esc(name)}</b></div>
+    <div class="tm">${meta}</div>
+    <div class="cards">${cards}</div>
+    <div class="tf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st && !canCheck ? `<span class="st">${esc(s.st)}</span>` : ''}${dpH(s)}${canCheck ? `<button class="chk" data-a="check" data-v="${esc(L.id)}">ตรวจ</button>` : ''}</div>
   </div>`;
 }
+function dealerH(r) {
+  const p = r.players[r.dealer] || {}, res = (r.results || {}).D;
+  let cards = '', info = '';
+  if (r.phase === 'betting') info = '<span class="st">รอแจกไพ่</span>';
+  else { cards = handH(r, 'D', false); if (res) info = `<span class="lab">${esc(res.label)}</span>${dpH({dp: res.delta})}`; else info = `<span class="st">${r.hands.D && r.hands.D.done ? '' : 'รอเปิดไพ่'}</span>`; }
+  return `<section class="dealer">${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm">ชิป <span class="num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
+}
+function mineH(r, myLegs) {
+  const n = Math.max(1, myLegs.length), ch = n === 1 ? 'min(13dvh,118px)' : n === 2 ? 'min(11dvh,92px)' : 'min(9dvh,74px)';
+  if (r.dealer === me) {
+    const res = (r.results || {}).D, h = r.hands.D;
+    let st = r.phase === 'betting' ? 'คุณเป็นเจ้ามือ' : '';
+    const lab = res ? res.label : h && r.phase === 'playing' ? label(evalHand(cardsOf(h))) : '';
+    const cards = r.phase === 'betting' ? '<div class="slot"></div><div class="slot"></div>' : handH(r, 'D', true);
+    return `<section class="mine" style="--ch:${ch}"><div class="leg dl"><div class="lh">${avH(me, 24)}<b>${esc(pname(me))}</b><span class="tag d">เจ้ามือ</span><span class="tag me">คุณ</span><span class="grow"></span><span class="st">ชิป <span class="num">${fmt((r.players[me] || {}).chips)}</span></span></div><div class="cards">${cards}</div><div class="lf">${lab ? `<span class="lab">${esc(lab)}</span>` : ''}${st ? `<span class="st">${st}</span>` : ''}${res ? dpH({dp: res.delta}) : ''}</div></div></section>`;
+  }
+  if (!myLegs.length) return `<section class="mine"><div class="leg dl"><span class="st">ตานี้คุณไม่ได้ลง รอตาถัดไป · ชิป ${fmt((r.players[me] || {}).chips)}</span></div></section>`;
+  return `<section class="mine" style="--ch:${ch}">${myLegs.map(L => {
+    const s = legStatus(r, L.id), amt = +((r.phase === 'betting' ? r.bets : r.roundBets) || {})[L.id] || 0;
+    const cards = r.phase === 'betting' ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
+    return `<div class="leg ${sel === L.id ? 'sel' : ''}" data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">
+      <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span><span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
+      <div class="cards">${cards}</div>
+      <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st">${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
+  }).join('')}</section>`;
+}
 const waitH = t => `<div class="wait"><span class="dots"><i></i><i></i><i></i></span>${esc(t)}</div>`;
-function actionsH(mine) {
-  const r = room, isD = r.dealer === me, inR = (r.inRound || []).includes(me), p = r.players[me] || {}, solo = mode === 'solo';
+function barH(r, legs, myLegs) {
+  const isD = r.dealer === me, solo = mode === 'solo', p = r.players[me] || {}, dis = busy ? 'disabled' : '';
   const dAway = !(r.players[r.dealer] && r.players[r.dealer].active);
-  const dis = busy ? 'disabled' : '';
+  const selL = legs.find(l => l.id === sel) || myLegs.find(l => l.id === sel);
   let h = '';
-  if (dAway && !isD) h += `<div class="warn">เจ้ามือออกจากโต๊ะไปแล้ว ต้องมีคนรับเป็นเจ้ามือแทน <button class="btn sm" data-a="claim" ${dis}>รับเป็นเจ้ามือ</button></div>`;
+  if (dAway && !isD) h += `<div class="warn">เจ้ามือออกไปแล้ว <button class="btn sm" data-a="claim" ${dis}>รับเป็นเจ้ามือ</button></div>`;
+  const count = 1 + legList(r).length;
   if (r.phase === 'betting') {
-    const n = active(r).filter(id => id !== r.dealer && (+(r.bets && r.bets[id]) || 0) > 0).length;
     if (isD) {
-      h += `<h2>คุณเป็นเจ้ามือ</h2><p class="note">ลงเดิมพันแล้ว ${n} คน คนที่ยังไม่ลงจะไม่ได้เล่นตานี้</p><button class="btn pri wide" data-a="deal" ${dis || (n ? '' : 'disabled')}>แจกไพ่</button>`;
-      if (solo) h += `<button class="btn sm" data-a="givebot">ให้บอทเป็นเจ้ามือ</button>`;
+      const ready = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).length;
+      h += `<h2>คุณเป็นเจ้ามือ <small>โต๊ะ ${count}/${MAXLEGS} ขา · พร้อมเล่น ${ready} ขา</small></h2>`;
+      if (selL && selL.buoy) h += `<div class="backers">${backers(r, selL.id).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลงขาบ๊วยนี้'}</div>`;
+      h += `<div class="acts"><button class="btn" data-a="addbuoy" ${dis || (count >= MAXLEGS ? 'disabled' : '')}>+ ขาบ๊วย</button>${selL && selL.buoy ? `<button class="btn" data-a="dropbuoy" ${dis}>ลบขาบ๊วยนี้</button>` : ''}${solo ? `<button class="btn" data-a="givebot" ${dis}>ให้บอทเป็นเจ้ามือ</button>` : ''}<button class="btn pri" data-a="deal" ${dis || (ready ? '' : 'disabled')}>แจกไพ่</button></div>`;
     } else {
-      const bet = +(r.bets && r.bets[me]) || 0;
-      h += `<h2>วางเดิมพัน</h2><div class="chips">${BETS.map(v => `<button class="chip ${bet === v ? 'on' : ''}" style="--c:${CHIPC[v]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${bet === v}">${v}</button>`).join('')}<button class="chip zero ${bet ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
-      if (solo && isBot(r.dealer)) h += `<button class="btn pri wide" data-a="botdeal" ${n ? '' : 'disabled'}>${bet ? 'พร้อม ให้เจ้ามือแจกไพ่' : 'ข้ามตานี้ ให้บอทเล่นกันเอง'}</button>`;
-      else h += `<p class="note">${bet ? 'ลงไว้ ' + fmt(bet) + ' ชิป รอเจ้ามือแจกไพ่' : 'แตะชิปเพื่อร่วมตานี้'}</p>`;
-      h += `<div class="links">${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป +${fmt(START)}</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+      const tgtBuoy = selL && selL.buoy, cur = tgtBuoy ? +(r.buoyBets && r.buoyBets[sel] || {})[me] || 0 : +((r.bets || {})[sel]) || 0;
+      h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ชิป ${fmt(p.chips)}</small></h2>`;
+      if (tgtBuoy) h += `<div class="backers">${backers(r, sel).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลง'}</div>`;
+      h += `<div class="chips">${BETS.map(v => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPC[v]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
+      const mine = myLegs.length;
+      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || mine >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+      if (solo && isBot(r.dealer)) { const ready = legList(r).some(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0); h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`; }
     }
   } else if (r.phase === 'playing') {
-    const wait = (r.inRound || []).filter(id => id !== r.dealer && !(r.hands[id] && r.hands[id].done));
+    const ids = r.inRound || [];
+    const wait = ids.filter(l => !legDone(r, l));
     if (isD) {
-      const ok = !wait.length || force;
-      h += wait.length ? waitH('รอ ' + wait.map(pname).join(', ') + ' ตัดสินใจ') : `<h2>ถึงตาเจ้ามือ</h2>`;
-      h += `<div class="two"><button class="btn pri" data-a="ddraw" ${dis || (ok ? '' : 'disabled')}>จั่ว แล้วเปิด</button><button class="btn" data-a="dstand" ${dis || (ok ? '' : 'disabled')}>ไม่จั่ว เปิดเลย</button></div>`;
-      if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (คนที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
-    } else if (!inR) h += waitH('ตานี้คุณไม่ได้ลง รอตาถัดไป');
-    else {
-      const hd = r.hands[me] || {};
-      if (!hd.done) h += `<h2>จั่วใบที่ 3 ไหม</h2><div class="two"><button class="btn pri" data-a="draw" ${dis}>จั่ว</button><button class="btn" data-a="stand" ${dis}>ไม่จั่ว</button></div>`;
-      else h += waitH((evalHand(cardsOf(hd).slice(0, 2)).pok && !hd.drew ? 'ป๊อก! ' : '') + (wait.length ? 'รอคนอื่นตัดสินใจ' : 'รอเจ้ามือเปิดไพ่'));
+      const ok = !wait.length || force, chk = ids.filter(l => !(r.results || {})[l] && legDone(r, l) && legDrew(r, l)).length;
+      h += wait.length ? waitH('รอ ' + wait.map(l => legName(r, Object.assign({id: l}, r.legMeta[l]))).join(', ')) : `<h2>ถึงตาเจ้ามือ ${chk ? `<small>แตะ "ตรวจ" ที่ขาสามใบเพื่อเปิดก่อนได้ (${chk} ขา)</small>` : ''}</h2>`;
+      h += `<div class="acts"><button class="btn pri" data-a="ddraw" ${dis || (ok ? '' : 'disabled')}>จั่ว แล้วเปิด</button><button class="btn" data-a="dstand" ${dis || (ok ? '' : 'disabled')}>ไม่จั่ว เปิดเลย</button>${solo ? `<button class="btn" style="flex:0 0 auto" data-a="peek">${showBots ? 'ซ่อน' : 'ดูไพ่บอท'}</button>` : ''}</div>`;
+      if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (ขาที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
+      if (!(r.hands.D.shown >= 0)) h += `<p class="note opt">แตะไพ่ของคุณ 1 ใบเพื่อโชว์ข่มขวัญได้</p>`;
+    } else if (selL && selL.buoy && +(((r.roundBuoy || {})[sel] || {})[me] || 0) > 0) {
+      const v = buoyVote(r, sel), my = ((r.votes || {})[sel] || {})[me];
+      h += `<h2>${esc(legName(r, selL))} <small>โหวตแล้ว ${v.yes + v.no}/${v.total} · จั่ว ${v.yes} · ไม่จั่ว ${v.no}</small></h2>`;
+      if (isPok(r.hands[sel])) h += waitH('ป๊อก! ไม่ต้องโหวต');
+      else if (typeof my === 'boolean') h += waitH('คุณโหวต' + (my ? 'จั่ว' : 'ไม่จั่ว') + ' รอคนอื่น');
+      else h += `<div class="two"><button class="btn pri" data-a="vote" data-v="1" ${dis}>โหวตจั่ว</button><button class="btn" data-a="vote" data-v="0" ${dis}>โหวตไม่จั่ว</button></div>`;
+    } else if (selL && !selL.buoy && selL.owner === me && !r.hands[sel].done) {
+      h += `<h2>${myLegs.length > 1 ? 'ขา ' + selL.n + ': ' : ''}จั่วใบที่ 3 ไหม <small>${!(r.hands[sel].shown >= 0) ? 'แตะไพ่ 1 ใบเพื่อโชว์ได้' : ''}</small></h2><div class="two"><button class="btn pri" data-a="draw" ${dis}>จั่ว</button><button class="btn" data-a="stand" ${dis}>ไม่จั่ว</button></div>`;
+    } else {
+      const todo = myLegs.find(l => !r.hands[l.id].done);
+      h += todo ? waitH('แตะขาที่ยังไม่ได้ตัดสินใจ') : waitH(wait.length ? 'รอคนอื่นตัดสินใจ' : 'รอเจ้ามือเปิดไพ่');
     }
+    if (solo && !isD) h += `<button class="btn sm opt" data-a="peek">${showBots ? 'ซ่อนไพ่บอท' : 'ดูไพ่บอท'}</button>`;
   } else {
-    const R = r.results && r.results[me];
-    if (R && inR) { const d = +R.delta || 0; h += `<div class="big-r ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}">${d > 0 ? '+' + fmt(d) : d < 0 ? '−' + fmt(-d) : 'เสมอ'}</div><p class="note">${d > 0 ? 'ตานี้คุณได้ชิป' : d < 0 ? 'ตานี้คุณเสียชิป' : 'ตานี้ไม่ได้ไม่เสีย'}</p>`; }
+    const g = myGain(r);
+    h += `<div class="row" style="align-items:center"><div class="big-r ${g > 0 ? 'win' : g < 0 ? 'lose' : ''}">${g > 0 ? '+' + fmt(g) : g < 0 ? '−' + fmt(-g) : 'เสมอ'}</div><span class="st">${g > 0 ? 'ตานี้คุณได้ชิป' : g < 0 ? 'ตานี้คุณเสียชิป' : 'ตานี้ไม่ได้ไม่เสีย'}</span></div>`;
     h += (isD || solo) ? `<button class="btn pri wide" data-a="next" ${dis}>เริ่มตาต่อไป</button>` : waitH('รอเจ้ามือเริ่มตาต่อไป');
   }
-  if (solo && r.phase === 'playing') h += `<button class="btn sm" data-a="peek">${showBots ? 'ซ่อนไพ่บอท' : 'ดูไพ่บอท'}</button>`;
-  return `<div class="dock panel">${mine || ''}${h}</div>`;
+  return `<section class="bar">${h}</section>`;
 }
 function phaseMsg(r) {
   const n = fmt(r.round || 1);
@@ -539,55 +742,61 @@ function hashCode() { const h = location.hash.slice(1).toUpperCase(); return /^[
 function keepInputs() { const n = $('#nick'), c = $('#code'); if (n) nick = n.value; if (c) keepInputs.code = c.value; }
 function lobbyH() {
   let saved = null; try { saved = JSON.parse(store.get('pd-solo') || 'null'); } catch (e) {}
-  const sc = saved && saved.players && saved.players.you ? saved.players.you.chips : null;
+  const sc = saved && saved.players && saved.players.you && saved.extra ? saved.players.you.chips : null;
   const codeVal = keepInputs.code ?? hashCode();
   const fan = backH(0) + ['4H', '5H'].map((c, i) => cardH(c, i + 1)).join('');
-  const solo = `<div class="mode"><h2>เล่นกับบอท</h2><p class="mut">ซ้อมคนเดียว บอทวางเดิมพันและตัดสินใจเอง</p>
-      <div><label>จำนวนบอท</label><div class="seg" role="group" aria-label="จำนวนบอท">${[1,2,3,4,5].map(i => `<button class="${nBots === i ? 'on' : ''}" data-a="nb" data-v="${i}" aria-pressed="${nBots === i}">${i}</button>`).join('')}</div></div>
+  const myAv = avatar ? `<img src="${avatar}" alt="">` : esc([...(nick || '?')][0]);
+  const solo = `<div class="mode"><h2>เล่นกับบอท</h2><p class="mut">ซ้อมคนเดียว บอทวางเดิมพัน ลงขาบ๊วย และตัดสินใจเอง</p>
+      <div><label>จำนวนบอท</label><div class="seg" role="group" aria-label="จำนวนบอท">${[1,3,5,7,9].map(i => `<button class="${nBots === i ? 'on' : ''}" data-a="nb" data-v="${i}" aria-pressed="${nBots === i}">${i}</button>`).join('')}</div></div>
       <div><label>เจ้ามือ</label><div class="seg" role="group" aria-label="ใครเป็นเจ้ามือ"><button class="${botDealer ? 'on' : ''}" data-a="dl" data-v="1">บอท</button><button class="${botDealer ? '' : 'on'}" data-a="dl" data-v="0">ฉันเอง</button></div></div>
       <button class="btn pri wide" data-a="solo">เริ่มเล่นกับบอท</button>
       ${sc != null ? `<button class="btn wide" data-a="resume">เล่นต่อ · ชิป ${fmt(sc)}</button>` : ''}</div>`;
-  const online = `<div class="mode"><h2>เล่นกับเพื่อน</h2><p class="mut">สร้างห้อง แล้วส่งลิงก์ให้เพื่อนเข้ามาเล่น</p>
+  const online = `<div class="mode"><h2>เล่นกับเพื่อน</h2><p class="mut">สร้างห้อง แล้วส่งลิงก์ให้เพื่อน สูงสุด 10 คน</p>
       ${onlineErr ? `<div class="warn">${esc(onlineErr)}</div>` : ''}
       <button class="btn ${hashCode() ? '' : 'pri'} wide" data-a="create">สร้างห้องใหม่</button>
       <div><label for="code">หรือเข้าห้องเพื่อน</label><div class="row"><input id="code" maxlength="4" placeholder="รหัส 4 ตัว" value="${esc(codeVal)}" autocapitalize="characters" autocomplete="off"><button class="btn ${hashCode() ? 'pri' : ''}" data-a="join">เข้า</button></div></div></div>`;
-  return `<section class="lobby">
+  return `<div class="lwrap"><section class="lobby">
     <div class="brand"><div class="spot"><div class="fan">${fan}</div><span class="badge">ป๊อก 9 · 2 เด้ง</span></div>
       <h1>ป๊อกเด้ง</h1><p class="mut">เล่นกับเพื่อนออนไลน์ หรือซ้อมกับบอท ใช้ชิปสมมติ</p></div>
     <form class="panel" id="f">
-      <label for="nick">ชื่อของคุณ</label>
-      <input id="nick" maxlength="16" value="${esc(nick)}" autocomplete="nickname" placeholder="เช่น บอส">
+      <div class="me-row"><button class="pick" type="button" data-a="pick" aria-label="เลือกรูปโปรไฟล์"><span class="av" style="--h:${hue(nick || 'x')}">${myAv}</span><span>รูป</span></button>
+        <div style="flex:1"><label for="nick">ชื่อของคุณ</label><input id="nick" maxlength="16" value="${esc(nick)}" autocomplete="nickname" placeholder="เช่น บอส"></div></div>
       <div class="modes">${hashCode() ? online + solo : solo + online}</div>
       <div class="links" style="margin-top:14px"><button class="btn sm" type="button" data-a="rules">กติกา</button>${installEvt ? '<button class="btn sm" type="button" data-a="install">ติดตั้งเป็นแอป</button>' : ''}</div>
       <p class="note" style="margin-top:10px">iPhone: เปิดใน Safari กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จะได้ไอคอนเหมือนแอป</p>
-    </form></section>`;
+    </form></section></div>`;
 }
 function render() {
-  if (status === 'lobby') { keepInputs(); app.innerHTML = lobbyH(); fresh = false; return; }
-  if (!room) { app.innerHTML = `<p class="mut">กำลังเข้าห้อง ${esc(code)}…</p>${note ? `<p class="warn">${esc(note)}</p><button class="btn" data-a="leave">กลับหน้าแรก</button>` : ''}`; return; }
+  document.body.classList.toggle('play', status === 'room');
+  if (status === 'lobby') { keepInputs(); fresh = false; app.innerHTML = lobbyH(); return; }
+  if (!room) { app.innerHTML = `<div class="lwrap"><p class="mut">กำลังเข้าห้อง ${esc(code)}…</p>${note ? `<p class="warn">${esc(note)}</p><button class="btn" data-a="leave">กลับหน้าแรก</button>` : ''}</div>`; return; }
   const r = room;
-  r.players = r.players || {};
+  r.players = r.players || {}; r.hands = r.hands || {}; r.results = r.results || {};
   const key = mode + ':' + r.round + ':' + r.phase;
-  fresh = key !== lastKey && r.phase !== 'betting';
+  fresh = key !== lastKey && r.phase === 'playing' && lastKey.endsWith('betting');
   lastKey = key;
-  const others = Object.keys(r.players).filter(id => id !== me && id !== r.dealer && (r.players[id].active || (r.inRound || []).includes(id)))
-    .sort((a, b) => (r.players[a].joined || 0) - (r.players[b].joined || 0));
+  const legs = legList(r), myLegs = legs.filter(l => !l.buoy && l.owner === me), others = legs.filter(l => !(!l.buoy && l.owner === me));
+  // เลือกขาอัตโนมัติ: ขาของตัวเองที่ยังต้องตัดสินใจ หรือขาแรก
+  const selOk = legs.some(l => l.id === sel && (l.owner === me || l.buoy));
+  if (!selOk || (r.phase === 'playing' && myLegs.some(l => l.id === sel) && r.hands[sel] && r.hands[sel].done)) {
+    const todo = r.phase === 'playing' ? myLegs.find(l => !r.hands[l.id].done) || legs.find(l => l.buoy && +(((r.roundBuoy || {})[l.id] || {})[me] || 0) > 0 && !buoyVote(r, l.id).complete) : null;
+    if (todo) sel = todo.id; else if (!selOk) sel = myLegs[0] ? myLegs[0].id : null;
+  }
+  const n = others.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols));
   const solo = mode === 'solo';
-  app.innerHTML = `
+  app.innerHTML = `<div class="screen">
     <header class="top"><span class="logo">ป๊อกเด้ง</span>
-      <span class="code">${solo ? '<i></i>โหมดบอท' : '<i></i>' + esc(code)}</span><span class="grow"></span>
+      <span class="code"><i></i>${solo ? 'โหมดบอท' : esc(code)}</span><span class="grow"></span>
       ${solo ? '' : `<button class="ib" data-a="copy" aria-label="คัดลอกลิงก์ชวนเพื่อน" title="คัดลอกลิงก์ชวนเพื่อน">${ICON.link}</button>`}
       <button class="ib" data-a="rules" aria-label="กติกา" title="กติกา">${ICON.help}</button>
       <button class="ib" data-a="leave" aria-label="ออกจากโต๊ะ" title="ออกจากโต๊ะ">${ICON.exit}</button></header>
-    ${note ? `<p class="warn">${esc(note)}</p>` : ''}
-    <div class="room">
-      <section class="felt" aria-label="โต๊ะ">
-        <div class="dspot">${r.players[r.dealer] ? seatH(r.dealer, 'dealer') : '<div class="empty">ยังไม่มีเจ้ามือ</div>'}</div>
-        <div class="status"><span>${phaseMsg(r)}</span></div>
-        ${others.length ? `<div class="ring">${others.map(id => seatH(id, 'mini')).join('')}</div>` : active(r).some(id => id !== me) ? '' : '<div class="empty">ยังไม่มีเพื่อนในห้อง แตะไอคอนลิงก์ด้านบนแล้วส่งให้เพื่อน</div>'}
-      </section>
-      <aside class="side">${actionsH(r.dealer === me ? '' : seatH(me, 'big'))}</aside>
-    </div>`;
+    ${r.dealer === me ? (note ? `<p class="warn">${esc(note)}</p>` : '<div></div>') : r.players[r.dealer] ? dealerH(r) : '<div class="empty">ยังไม่มีเจ้ามือ</div>'}
+    <section class="felt" aria-label="โต๊ะ"><div class="status"><span>${phaseMsg(r)}</span></div>
+      ${n ? `<div class="others" style="--cols:${cols};--rows:${rows}">${others.map(L => tileH(r, L)).join('')}</div>` : `<div class="empty">${solo ? 'ไม่มีผู้เล่นอื่นตานี้' : 'ยังไม่มีเพื่อนในห้อง แตะไอคอนลิงก์ด้านบนแล้วส่งให้เพื่อน'}</div>`}
+    </section>
+    ${mineH(r, myLegs)}
+    ${barH(r, legs, myLegs)}
+  </div>`;
 }
 
 /* ---------- boot ---------- */
@@ -599,7 +808,7 @@ render();
   let auth, A;
   try {
     const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-    ({doc: fdoc, getDoc, setDoc, onSnapshot} = fsM); A = authM;
+    ({doc: fdoc, getDoc, setDoc, updateDoc, onSnapshot} = fsM); A = authM;
     const fb = appM.initializeApp(firebaseConfig); fs = fsM.getFirestore(fb); auth = authM.getAuth(fb);
   } catch (e) { return fail('โหมดออนไลน์ใช้ไม่ได้ตอนนี้ เล่นกับบอทได้ตามปกติ'); }
   const t = setTimeout(() => { if (!onlineReady) fail('ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ต (เล่นกับบอทได้)'); }, 12000);

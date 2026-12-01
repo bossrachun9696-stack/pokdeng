@@ -1,5 +1,5 @@
 // เก็บไฟล์หน้าเกมไว้ในเครื่อง ให้เปิดเร็วและติดตั้งเป็นแอปได้ (ข้อมูลห้องยังต้องใช้อินเทอร์เน็ต)
-const CACHE = 'pokdeng-v2';
+const CACHE = 'pokdeng-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
