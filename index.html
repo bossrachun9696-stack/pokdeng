@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ป๊อกเด้งออนไลน์</title>
-<meta name="theme-color" content="#04110c">
+<meta name="theme-color" content="#050806">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ป๊อกเด้ง">
@@ -13,186 +13,185 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Trirong:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE game night with friends: a card app, calm and quick to read
-   IDEA a felt table seen from your own chair, everything on one screen
-   PICTURE the table itself: dealer on top, other hands in the middle, your hand fixed at the bottom
-   COLOUR near-black green ground, emerald felt, ivory cards, mint wins, coral losses, gold for the dealer
-   TYPE Kanit for numbers and titles + IBM Plex Sans Thai for text
-   LAYOUT play screen is exactly one viewport tall (no scrolling); lobby is a normal page */
-:root{color-scheme:dark;--bg:#04110c;--felt:#0e5b3d;--felt2:#073626;--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.12);--ink:#eefaf4;--mut:#9fc2b3;--mint:#3ee0a8;--coral:#ff5d6c;--gold:#f3c969;--card:#fbfaf7;--suit:#d1213f;--blk:#15171c;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+/* VOICE a private card room at night: rich, quiet, confident
+   IDEA a poker club table: black lacquer rail, emerald felt, gold leaf trim
+   PICTURE the table fills the screen: dealer seat on top, players around, your hand at the rail
+   COLOUR lacquer black #050806, emerald felt, champagne gold for trim and primary actions, mint wins, coral losses
+   TYPE Trirong (Thai serif) for titles, Kanit for numbers, IBM Plex Sans Thai for text
+   LAYOUT play screen is exactly one viewport tall; lobby is a centred card over the felt */
+:root{color-scheme:dark;--bg:#050806;--felt:#0c5a3c;--felt2:#063222;--ink:#f3efe4;--mut:#a9b8ad;--line:rgba(246,217,138,.18);--line2:rgba(255,255,255,.08);--gold:#e9c77a;--gold2:#b88a2e;--goldg:linear-gradient(135deg,#f8e3a8 0%,#e3bd6a 38%,#b9862c 70%,#f2d58e 100%);--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.09);--mint:#4fe3a9;--coral:#ff6273;--card:#fbf9f3;--suit:#c8183a;--blk:#14161b;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% -10%,#0d4a33 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(90% 60% at 50% -5%,rgba(233,199,122,.10),transparent 60%),radial-gradient(120% 80% at 50% 110%,#0a2a1d 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body.play{overflow:hidden}
-h1,h2,.num{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
-h1{font-size:clamp(40px,8vw,56px);margin:0}
+h1,h2{font-family:Trirong,"IBM Plex Sans Thai",serif;font-weight:700;line-height:1.15;letter-spacing:0}
+.num{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600}
+h1{font-size:clamp(40px,9vw,58px);margin:0}
 h2{font-size:18px;margin:0}
+.gold{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mut{color:var(--mut)}
 button{font:inherit;color:inherit}
-.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px "IBM Plex Sans Thai",sans-serif;cursor:pointer;transition:transform .12s,background .15s;white-space:nowrap}
-.btn:hover{background:var(--glass2)}
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:var(--ink);font:600 15px "IBM Plex Sans Thai",sans-serif;cursor:pointer;transition:transform .12s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:rgba(246,217,138,.45)}
 .btn:active{transform:scale(.97)}
-.btn.pri{background:linear-gradient(180deg,#5af0bd,#2cc794);color:#03140d;border:0;box-shadow:0 8px 24px rgba(62,224,168,.22)}
+.btn.pri{background:var(--goldg);color:#241703;border:0;box-shadow:0 8px 24px rgba(201,149,43,.28),inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:11px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.ib:focus-visible,input:focus-visible,.tile:focus-visible,.leg:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-input{font:16px "IBM Plex Sans Thai",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);width:100%}
-input::placeholder{color:#6f8f82}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.ib:focus-visible,input:focus-visible,.tile:focus-visible,.leg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{font:16px "IBM Plex Sans Thai",sans-serif;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--ink);width:100%}
+input::placeholder{color:#748579}
 label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mut)}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel{position:relative;background:linear-gradient(180deg,rgba(18,30,24,.92),rgba(8,14,11,.94));border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(246,217,138,.12)}
 .row{display:flex;gap:8px}
 .row input{flex:1}
 .links{display:flex;gap:8px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mut);margin:0}
-@media(max-height:700px){.opt{display:none}.bar h2 small{display:none}}
-.warn{background:rgba(255,93,108,.12);border:1px solid rgba(255,93,108,.5);border-radius:14px;padding:8px 12px;font-size:14px}
+.warn{background:rgba(255,98,115,.1);border:1px solid rgba(255,98,115,.45);border-radius:14px;padding:8px 12px;font-size:14px}
 
-/* avatar */
-.av{--s:36px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font:600 calc(var(--s)*.44) Kanit,sans-serif;background:hsl(var(--h) 55% 42%);flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover}
-.av.buoy{background:repeating-linear-gradient(45deg,#c9952b 0 5px,#a87814 5px 10px);color:#2a1c00}
+.av{--s:36px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font:600 calc(var(--s)*.44) Kanit,sans-serif;background:hsl(var(--h) 45% 34%);flex:none;overflow:hidden;box-shadow:0 0 0 2px #0b120e,0 0 0 3px rgba(233,199,122,.75)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.buoy{background:repeating-linear-gradient(45deg,#d6a034 0 5px,#8a5c10 5px 10px);color:#241703}
 
 /* lobby */
-.lwrap{max-width:1000px;margin:0 auto;padding:calc(12px + var(--sat)) 16px calc(20px + var(--sab))}
-.lobby{display:grid;gap:22px;align-items:center;margin-top:2vh}
-@media(min-width:860px){.lobby{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
-.brand{display:grid;justify-items:center;text-align:center;gap:8px}
-.spot{position:relative;display:grid;place-items:center;width:min(100%,340px);aspect-ratio:1.6;border-radius:50%;background:radial-gradient(closest-side,#13805a,var(--felt2) 75%,transparent 100%)}
-.fan{display:flex;--ch:clamp(104px,30vw,140px)}
+.lwrap{max-width:1040px;margin:0 auto;padding:calc(18px + var(--sat)) 16px calc(24px + var(--sab))}
+.lobby{display:grid;gap:26px;align-items:center;margin-top:2vh}
+@media(min-width:880px){.lobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.brand{display:grid;justify-items:center;text-align:center;gap:10px}
+.spot{position:relative;display:grid;place-items:center;width:min(100%,380px);aspect-ratio:1.55;border-radius:50%;padding:22px;background:radial-gradient(closest-side,#13885e,var(--felt) 55%,var(--felt2));box-shadow:0 0 0 10px #0b0f0c,0 0 0 11px rgba(233,199,122,.65),0 0 0 22px #121a15,0 30px 70px rgba(0,0,0,.6),inset 0 10px 40px rgba(0,0,0,.45);margin:22px 0 10px}
+.fan{display:flex;--ch:clamp(92px,24vw,124px)}
 .fan .card:nth-child(1){transform:rotate(-12deg) translate(18px,6px)}
 .fan .card:nth-child(2){transform:translateY(-6px);z-index:1}
 .fan .card:nth-child(3){transform:rotate(12deg) translate(-18px,6px)}
-.badge{position:absolute;bottom:6%;font:600 15px Kanit,sans-serif;background:var(--mint);color:#03140d;padding:4px 12px;border-radius:999px}
-.me-row{display:flex;gap:14px;align-items:center}
-.pick{position:relative;cursor:pointer;border:0;background:none;padding:0;border-radius:50%}
-.pick .av{--s:72px}
-.pick span{position:absolute;right:-2px;bottom:-2px;background:var(--mint);color:#03140d;font:600 12px "IBM Plex Sans Thai",sans-serif;padding:2px 7px;border-radius:999px}
+.badge{position:absolute;bottom:-14px;font:600 15px Kanit,sans-serif;background:var(--goldg);color:#241703;padding:5px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.tagline{color:var(--mut);margin:0;max-width:30em}
+.me-row{display:flex;gap:16px;align-items:center}
+.pick{position:relative;flex:none;cursor:pointer;border:0;background:none;padding:0;border-radius:50%}
+.pick .av{--s:76px}
+.pick span.e{position:absolute;right:-4px;bottom:-2px;background:var(--goldg);color:#241703;font:600 12px "IBM Plex Sans Thai",sans-serif;padding:2px 8px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .modes{display:grid;gap:12px;margin-top:16px}
 @media(min-width:560px){.modes{grid-template-columns:1fr 1fr}}
-.mode{display:grid;gap:12px;align-content:start;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mode{display:grid;gap:12px;align-content:start;background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:18px;padding:16px}
 .mode p{margin:0;font-size:14px}
-.seg{display:flex;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font:600 14px "IBM Plex Sans Thai",sans-serif;cursor:pointer;white-space:nowrap}
-.seg button.on{background:var(--glass2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;background:rgba(0,0,0,.45);border:1px solid var(--line2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font:600 14px Kanit,"IBM Plex Sans Thai",sans-serif;cursor:pointer;white-space:nowrap;padding:0 4px}
+.seg button.on{background:var(--goldg);color:#241703}
+.field{margin-top:16px}
 
-/* play screen: one viewport, no scroll */
+/* play screen */
 .screen{height:100dvh;max-width:780px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;padding:calc(8px + var(--sat)) 10px calc(8px + var(--sab))}
-.top{display:flex;align-items:center;gap:8px}
-.logo{font:700 20px Kanit,sans-serif;white-space:nowrap}
-.code{display:inline-flex;align-items:center;gap:6px;font:600 14px Kanit,sans-serif;letter-spacing:.05em;background:var(--glass);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.top{display:flex;align-items:center;gap:6px}
+.logo{font:700 21px Trirong,serif;white-space:nowrap}
+@media(max-width:430px){.logo{display:none}}
+.code{display:inline-flex;align-items:center;gap:6px;font:600 14px Kanit,sans-serif;background:rgba(0,0,0,.4);border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap;color:var(--gold)}
 .code i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
 .grow{flex:1}
-.ib{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--glass);cursor:pointer;flex:none}
+.ib{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);cursor:pointer;flex:none;color:var(--gold)}
 .ib svg{width:19px;height:19px}
+.ib.off{color:var(--mut)}
 
-.dealer{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:18px;background:linear-gradient(90deg,rgba(243,201,105,.14),rgba(243,201,105,.03));border:1px solid rgba(243,201,105,.35);--ch:min(8dvh,66px)}
+.dealer{position:relative;display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:18px;background:linear-gradient(90deg,rgba(233,199,122,.16),rgba(233,199,122,.03));border:1px solid rgba(233,199,122,.45);--ch:min(8dvh,64px)}
 .dealer .who{display:grid;line-height:1.2;flex:1}
 .dealer .who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.felt{position:relative;border-radius:24px;padding:8px;background:radial-gradient(90% 80% at 50% 30%,#15855c,var(--felt) 50%,var(--felt2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 16px 40px rgba(0,0,0,.35);display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;overflow:hidden}
-.status{display:flex;justify-content:center}
-.status span{font:500 13px Kanit,sans-serif;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:3px 12px;border-radius:999px;white-space:nowrap}
-.others{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));min-height:0}
+.felt{position:relative;border-radius:30px;padding:9px;background:radial-gradient(90% 80% at 50% 30%,#13885e,var(--felt) 50%,var(--felt2));box-shadow:0 0 0 6px #0b0f0c,0 0 0 7px rgba(233,199,122,.55),inset 0 16px 40px rgba(0,0,0,.4);display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;margin:7px}
+.felt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-radial-gradient(circle at 30% 20%,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.status{position:relative;display:flex;justify-content:center;align-items:center;gap:8px}
+.status span{font:500 13px Kanit,sans-serif;background:rgba(0,0,0,.42);border:1px solid var(--line);padding:3px 12px;border-radius:999px;white-space:nowrap;color:var(--gold)}
+.others{position:relative;display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));min-height:0}
 .empty{display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px;padding:10px}
-.tile{position:relative;container-type:size;background:rgba(4,17,12,.42);border:1px solid var(--line);border-radius:14px;padding:6px 7px;display:flex;flex-direction:column;gap:3px;cursor:default;overflow:hidden;text-align:left;color:inherit;font:inherit}
+.tile{position:relative;container-type:size;background:linear-gradient(180deg,rgba(3,14,9,.55),rgba(3,14,9,.38));border:1px solid var(--line2);border-radius:14px;padding:6px 7px;display:flex;flex-direction:column;gap:3px;overflow:hidden;text-align:left;color:inherit;font:inherit}
 .tile.tap{cursor:pointer}
-.tile.sel{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
-.tile.win{box-shadow:inset 0 0 0 2px var(--mint)}
-.tile.lose{opacity:.78}
-.tile.buoyt{background:linear-gradient(160deg,rgba(201,149,43,.18),rgba(4,17,12,.42))}
+.tile.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile.win{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint),0 0 18px rgba(79,227,169,.25)}
+.tile.lose{opacity:.75}
 .th{display:flex;align-items:center;gap:6px}
 .th .av{--s:24px}
 .th b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .tm{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.tm .num{color:var(--ink)}
-.coin::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:4px;vertical-align:0}
+.tm .num,.st .num{color:var(--ink)}
+.coin::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldg);margin-right:4px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .tile .cards{flex:1;min-height:0;--ch:clamp(20px,calc(100cqh - 72px),74px)}
 @container (max-height:118px){.tm{display:none}.tile .cards{--ch:clamp(20px,calc(100cqh - 54px),74px)}}
 .tf{display:flex;align-items:center;gap:4px;min-height:20px;font-size:13px;line-height:1.2}
 .tf .lab{font:500 13px Kanit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tf .st{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chk{margin-left:auto;flex:none;min-height:26px;padding:0 10px;border-radius:999px;border:0;background:var(--gold);color:#2a1c00;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.chk{margin-left:auto;flex:none;min-height:26px;padding:0 10px;border-radius:999px;border:0;background:var(--goldg);color:#241703;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 
 .cards{display:flex;align-items:center;padding-left:2px}
 .cards .card+.card{margin-left:calc(var(--ch)*-.16)}
 .cards .card:nth-child(1){transform:rotate(-5deg)}
 .cards .card:nth-child(3){transform:rotate(5deg)}
-.slot{height:var(--ch);aspect-ratio:5/7;border-radius:calc(var(--ch)*.1);border:1px dashed rgba(255,255,255,.18);flex:none}
-.card{height:var(--ch);aspect-ratio:5/7;container-type:inline-size;border-radius:calc(var(--ch)*.1);background:linear-gradient(160deg,#fff,#efece4);color:var(--blk);position:relative;box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);flex:none;padding:0;border:0;font:inherit}
+.slot{height:var(--ch);aspect-ratio:5/7;border-radius:calc(var(--ch)*.1);border:1px dashed rgba(233,199,122,.25);flex:none}
+.card{height:var(--ch);aspect-ratio:5/7;container-type:inline-size;border-radius:calc(var(--ch)*.1);background:linear-gradient(160deg,#fffefb,#ede8dc);color:var(--blk);position:relative;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.07);flex:none;padding:0;border:0;font:inherit}
 .card.red{color:var(--suit)}
 .card .r{position:absolute;left:9%;top:5%;font:700 32cqw/1 Kanit,sans-serif}
 .card .s{position:absolute;left:11%;top:36%;font-size:20cqw;line-height:1}
 .card .b{position:absolute;right:9%;bottom:6%;font-size:50cqw;line-height:1}
-.card.back{background:radial-gradient(circle,rgba(255,255,255,.2) 0 14%,transparent 15%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 2px,transparent 2px 8px),linear-gradient(160deg,#1f7a5c,#0a3a2b);box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(0,0,0,.2)}
-.card.can{cursor:pointer;outline:2px dashed rgba(62,224,168,.7);outline-offset:2px}
-.card.shown{box-shadow:0 0 0 2px var(--gold),0 5px 14px rgba(0,0,0,.35)}
-.card.in{animation:deal .42s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--i)*80ms)}
-@keyframes deal{from{transform:translate(0,-40px) rotate(-14deg) scale(.9);opacity:0}}
-@media(prefers-reduced-motion:reduce){.card.in{animation:none}}
+.card.back{background:radial-gradient(circle,rgba(233,199,122,.35) 0 13%,transparent 14%),repeating-linear-gradient(45deg,rgba(233,199,122,.12) 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,rgba(233,199,122,.12) 0 1px,transparent 1px 7px),linear-gradient(160deg,#0f3d2c,#06170f);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 2px #0b0f0c,inset 0 0 0 3px rgba(233,199,122,.7)}
+.card.can{cursor:pointer;outline:2px dashed rgba(233,199,122,.75);outline-offset:2px}
+.card.shown{box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(0,0,0,.4)}
 
 .mine{display:flex;gap:8px;justify-content:center}
-.leg{flex:1;max-width:360px;display:grid;gap:4px;justify-items:start;padding:8px 10px;border-radius:16px;border:1px solid var(--line);background:rgba(4,17,12,.5);cursor:pointer;text-align:left;color:inherit;font:inherit}
-.leg.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 22px rgba(62,224,168,.18)}
-.leg.dl{border-color:rgba(243,201,105,.5);cursor:default}
+.leg{position:relative;flex:1;max-width:360px;display:grid;gap:4px;justify-items:start;padding:8px 10px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(18,30,24,.9),rgba(8,14,11,.9));cursor:pointer;text-align:left;color:inherit;font:inherit}
+.leg.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px rgba(233,199,122,.15)}
+.leg.dl{border-color:rgba(233,199,122,.5);cursor:default}
 .leg .lh{display:flex;align-items:center;gap:6px;width:100%;font-size:13px}
-.leg .lh .av{--s:24px}
+.leg .lh .av{--s:26px}
 .leg .lh b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leg .lf{display:flex;align-items:center;gap:6px;width:100%;min-height:22px}
 .lab{font:500 15px Kanit,sans-serif}
-.lab.hot{color:var(--mint)}
+.lab.hot{color:var(--gold)}
 .st{font-size:13px;color:var(--mut)}
 .tag{font-size:12px;padding:1px 7px;border-radius:999px;background:var(--glass2);font-weight:600;white-space:nowrap}
-.tag.d{background:var(--gold);color:#2a1c00}
+.tag.d{background:var(--goldg);color:#241703}
 .tag.me{background:var(--mint);color:#03140d}
 .dp{font:600 13px Kanit,sans-serif;padding:1px 8px;border-radius:999px;white-space:nowrap;margin-left:auto}
 .dp.win{background:var(--mint);color:#03140d}
 .dp.lose{background:var(--coral);color:#fff}
 .dp.tie{background:var(--glass2)}
 
-.bar{display:grid;gap:8px;padding:10px;border-radius:18px;background:rgba(6,24,17,.85);border:1px solid var(--line)}
-.bar h2{font-size:15px;display:flex;gap:8px;align-items:baseline}
+.bar{display:grid;gap:8px;padding:10px;border-radius:18px;background:linear-gradient(180deg,rgba(18,30,24,.95),rgba(8,14,11,.95));border:1px solid var(--line)}
+.bar h2{font-size:16px;display:flex;gap:8px;align-items:baseline}
 .bar h2 small{font:400 13px "IBM Plex Sans Thai",sans-serif;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
-.acts .btn{flex:1}
+.acts .btn{flex:1;min-width:fit-content}
 .big-r{font:700 30px/1 Kanit,sans-serif}
 .big-r.win{color:var(--mint)}
 .big-r.lose{color:var(--coral)}
 .chips{display:flex;gap:6px;justify-content:space-between}
-.chip{--c:#2f6fd6;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font:700 13px Kanit,sans-serif;color:#fff;background:radial-gradient(circle,var(--c) 0 52%,rgba(255,255,255,.9) 53% 56%,var(--c) 57%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.35);flex:none;transition:transform .12s}
-.chip.on{transform:translateY(-3px);box-shadow:0 0 0 3px var(--mint),0 8px 16px rgba(0,0,0,.4)}
-.chip.zero{--c:#36453f;font-size:11px}
+.chip{--c:#2f6fd6;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font:700 12px Kanit,sans-serif;color:#fff;background:radial-gradient(circle,var(--c) 0 50%,rgba(255,255,255,.92) 51% 55%,var(--c) 56%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.3);flex:none;transition:transform .12s}
+.chip.on{transform:translateY(-3px);box-shadow:0 0 0 3px var(--gold),0 8px 16px rgba(0,0,0,.45)}
+.chip.zero{--c:#2b3530;font-size:11px}
 .wait{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:28px}
 .dots{display:inline-flex;gap:4px}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:blink 1s infinite}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:.25}}
 .backers{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
-.backers span{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.backers span{background:var(--glass);border:1px solid var(--line2);border-radius:999px;padding:1px 8px;color:var(--ink)}
 
 #toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translate(-50%,-20px);background:var(--card);color:var(--blk);padding:10px 16px;border-radius:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:12px;z-index:8}
 @media(min-width:600px){.sheet{place-items:center}}
 .sheet[hidden]{display:none}
-.sheet .panel{background:#0a2219;max-width:560px;width:100%;max-height:88dvh;overflow:auto}
+.sheet .panel{max-width:560px;width:100%;max-height:88dvh;overflow:auto}
 .sheet ul{padding-left:20px;margin:6px 0}
 .sheet li{margin:3px 0}
 .sheet h2{margin-top:14px}
 
-/* ขาบ๊วย: สีและลายต่างจากขาอื่นชัดเจน */
-.tile.buoyt{background:repeating-linear-gradient(135deg,rgba(214,160,52,.30) 0 9px,rgba(112,72,8,.30) 9px 18px),#241806;border:2px dashed var(--gold)}
-.rib{position:absolute;top:7px;right:-30px;transform:rotate(35deg);background:var(--gold);color:#2a1c00;font:700 13px/1.3 Kanit,sans-serif;padding:0 32px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.mv{display:flex;gap:4px;margin-left:auto;flex:none}
+/* ขาบ๊วย */
+.tile.buoyt{background:repeating-linear-gradient(135deg,rgba(214,160,52,.30) 0 9px,rgba(112,72,8,.30) 9px 18px),#221705;border:2px dashed var(--gold)}
+.rib{position:absolute;top:7px;right:-30px;transform:rotate(35deg);background:var(--goldg);color:#241703;font:700 13px/1.3 Kanit,sans-serif;padding:0 32px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .buoyt .th{padding-right:24px}
-.acts .btn{min-width:fit-content}
-.mv button{min-height:26px;min-width:30px;border-radius:8px;border:1px solid rgba(243,201,105,.6);background:rgba(0,0,0,.35);color:var(--gold);font:700 13px Kanit,sans-serif;cursor:pointer}
-/* กองไพ่กลางโต๊ะ + ตัดไพ่ */
-.status{position:relative;align-items:center;gap:8px}
+.mv{display:flex;gap:4px;margin-left:auto;flex:none}
+.mv button{min-height:26px;min-width:30px;border-radius:8px;border:1px solid rgba(233,199,122,.6);background:rgba(0,0,0,.4);color:var(--gold);font:700 13px Kanit,sans-serif;cursor:pointer}
+/* กองไพ่ + ตัดไพ่ + แจก */
 .deck{position:relative;width:34px;height:48px;flex:none}
-.deck i{position:absolute;inset:0;border-radius:5px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(160deg,#1f7a5c,#0a3a2b);box-shadow:inset 0 0 0 2px var(--card),0 2px 6px rgba(0,0,0,.4)}
+.deck i{position:absolute;inset:0;border-radius:5px;background:repeating-linear-gradient(45deg,rgba(233,199,122,.14) 0 1px,transparent 1px 6px),linear-gradient(160deg,#0f3d2c,#06170f);box-shadow:inset 0 0 0 2px #0b0f0c,inset 0 0 0 3px rgba(233,199,122,.7),0 2px 6px rgba(0,0,0,.4)}
 .deck i:nth-child(2){transform:translate(-2px,-2px)}
 .deck i:nth-child(3){transform:translate(-4px,-4px)}
 .deck.cut i:nth-child(3){animation:cutA 1.5s ease-in-out both}
@@ -201,16 +200,37 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 @keyframes cutB{30%{transform:translate(30px,-2px) rotate(6deg)}60%{transform:translate(30px,-8px) rotate(6deg);z-index:3}100%{transform:translate(-4px,-4px)}}
 .card.fly{animation:fly .45s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--d)}
 @keyframes fly{from{transform:translate(var(--dx),var(--dy)) rotate(-25deg) scale(.55);opacity:.7}}
-@media(prefers-reduced-motion:reduce){.card.fly,.deck.cut i{animation:none}}
-/* ป๊อปอัปเปิดไพ่ / ตัดไพ่ */
-.pop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.pop .box{width:min(100%,360px);display:grid;gap:12px;justify-items:center;text-align:center;padding:20px;border-radius:24px;background:#0b261b;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.pop h2{font-size:22px}
+/* ป๊อปอัป */
+.pop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pop .box{width:min(100%,360px);display:grid;gap:12px;justify-items:center;text-align:center;padding:22px;border-radius:26px;background:linear-gradient(180deg,#12241b,#07100c);border:1px solid rgba(233,199,122,.55);box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(246,217,138,.2)}
+.pop h2{font-size:24px}
 .pop .cards{--ch:84px;justify-content:center}
-.ring{--p:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mint) calc(var(--p)*360deg),rgba(255,255,255,.12) 0);font:700 22px Kanit,sans-serif}
-.ring b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#0b261b;font-weight:700}
+.ring{--p:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*360deg),rgba(255,255,255,.1) 0);font:700 22px Kanit,sans-serif}
+.ring b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#0b1712;font-weight:700}
 .pop .btn{width:100%;min-height:54px;font-size:18px}
-.cutmsg{font:500 13px Kanit,sans-serif;color:var(--gold);white-space:nowrap}
+/* ข้อความเหนือหัว */
+.bub{position:absolute;z-index:4;left:6px;top:2px;max-width:calc(100% - 12px);padding:4px 10px;border-radius:14px 14px 14px 4px;background:var(--card);color:var(--blk);font:500 13px/1.3 "IBM Plex Sans Thai",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:bub 5s ease both;animation-delay:var(--t);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dealer .bub,.leg .bub{top:-14px;left:44px}
+@keyframes bub{0%{opacity:0;transform:translateY(6px) scale(.8)}6%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+.saybox{position:fixed;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);width:min(calc(100% - 20px),520px);z-index:6;display:grid;gap:8px;padding:12px;border-radius:20px;background:linear-gradient(180deg,#12241b,#07100c);border:1px solid rgba(233,199,122,.5);box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:500 14px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+/* เอฟเฟกต์ไพ่ใหญ่ */
+.fx{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center;border-radius:inherit;animation:fxglow 2.6s ease both;animation-delay:var(--t)}
+.fx b{font:700 clamp(18px,7cqw,30px)/1 Trirong,serif;padding:4px 12px;border-radius:12px;background:var(--goldg);color:#241703;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:stamp 2.6s cubic-bezier(.2,1.4,.3,1) both;animation-delay:var(--t);white-space:nowrap}
+.fx .burst{position:absolute;left:50%;top:50%}
+.fx .burst i{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:var(--gold);animation:spark 1.3s ease-out both;animation-delay:var(--t)}
+.fx-big .burst i{width:9px;height:9px;background:#fff6d4}
+.fx-big .burst i:nth-child(3n){background:var(--mint)}
+.fx-big .burst i:nth-child(3n+1){background:var(--coral)}
+@keyframes spark{0%{transform:rotate(var(--a)) translateX(0) scale(1.3);opacity:1}100%{transform:rotate(var(--a)) translateX(var(--r)) scale(.2);opacity:0}}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-8deg);opacity:0}12%{transform:scale(1) rotate(-4deg);opacity:1}82%{opacity:1}100%{opacity:0;transform:scale(.95) rotate(-4deg)}}
+@keyframes fxglow{0%{box-shadow:inset 0 0 0 0 rgba(233,199,122,0)}15%{box-shadow:inset 0 0 0 3px rgba(233,199,122,.95),inset 0 0 40px rgba(233,199,122,.5)}100%{box-shadow:inset 0 0 0 0 rgba(233,199,122,0)}}
+.fx-big{animation-name:fxglow2}
+@keyframes fxglow2{0%{background:transparent}10%{background:radial-gradient(circle,rgba(255,240,190,.45),transparent 70%)}100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.card.fly,.deck.cut i,.fx,.fx b,.fx .burst i,.bub{animation-duration:.01s}}
+.note.opt{}
+@media(max-height:700px){.opt{display:none}.bar h2 small{display:none}}
 </style>
 </head>
 <body>
@@ -237,6 +257,12 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
       <li><b>ตรวจ</b>: ก่อนตัดสินใจจั่ว เจ้ามือเลือกเปิดเทียบกับขาที่จั่วครบ 3 ใบแล้วได้ทีละขา เจ้าของขานั้นต้องกดเปิดเอง</li>
       <li><b>ตัดไพ่</b>: ก่อนแจก ทุกคนกด "ตัดไพ่" ได้ภายใน 10 วินาที คนแรกที่กดได้ตัด ถ้าไม่มีใครกด ระบบตัดให้</li>
       <li><b>เปิดไพ่</b>: ไม่มีใครเห็นไพ่คนอื่น เจ้าของต้องเปิดเอง เมื่อเจ้ามือเรียกเปิดหรือได้ป๊อก จะมีป๊อปอัปให้กดภายใน 20 วินาที ไม่กดระบบเปิดให้ ขาบ๊วยสุ่มคนที่ลงหนึ่งคนเป็นคนเปิด</li>
+    </ul>
+    <h2>ทุนและข้อความ</h2>
+    <ul>
+      <li>คนสร้างห้องเลือกทุนตั้งต้น ทุกคนได้เท่ากัน ปุ่ม "เติมเงิน" เพิ่มทุนเท่าเดิมอีกก้อน (นับจำนวนครั้งที่เติมไว้)</li>
+      <li>กดไอคอนข้อความด้านบนเพื่อพิมพ์ ข้อความจะเด้งเหนือที่นั่งของคุณ 5 วินาที</li>
+      <li>ไอคอนลำโพงเปิดหรือปิดเสียง</li>
     </ul>
     <h2>บอท</h2>
     <ul>
@@ -269,13 +295,20 @@ const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const clone = o => JSON.parse(JSON.stringify(o));
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-const START = 1000, MAXLEGS = 10, MAXPPL = 10, MAXOWN = 3, BETS = [10, 20, 50, 100, 200, 500];
+const START = 1000, MAXLEGS = 10, MAXPPL = 10, MAXOWN = 3, BETS = [10, 20, 50, 100, 200, 500], BUYINS = [500, 1000, 2000, 5000, 10000];
+const CHIPCOL = ['#2f6fd6', '#1f9d6a', '#c8283c', '#1b1e23', '#7c4dbd', '#c9952b'];
+const PHRASES = ['ป๊อก!', 'เด้งมาเลย', 'เจ้ามือแจกดี ๆ', 'ใจเย็นนน', 'ตานี้ของเรา', 'แตกแล้ววว', 'ขอบคุณครับ', 'สู้ ๆ'];
+const BOTLINES = ['รอบนี้ของเรา', 'ใจเย็นนน', 'เจ้ามือแจกดี ๆ', 'เด้งมาเลย', 'แตกแล้ววว', 'ขอบคุณครับ', 'หนาวเลย', 'ไหวอยู่'];
+const bi = r => +(r && r.buyin) || START;
+const betSet = r => BETS.map(v => Math.max(1, Math.round(v * bi(r) / 1000)));
 const CUT_MS = 10000, OPEN_MS = 20000, CUT_ANIM = 1700, STEP = 170, FLY = 450;
-const CHIPC = {10:'#2f6fd6', 20:'#1f9d6a', 50:'#d13b4b', 100:'#22262c', 200:'#7c4dbd', 500:'#c9952b'};
 const BOTN = ['บอทหมี', 'บอทแมว', 'บอทเสือ', 'บอทนกฮูก', 'บอทจิ้งจอก', 'บอทกระต่าย', 'บอทช้าง', 'บอทเป็ด', 'บอทลิง'];
 const SYM = {S:'♠', H:'♥', D:'♦', C:'♣'};
 const CARD_RE = /^(A|[2-9]|10|J|Q|K)[SHDC]$/;
 const ICON = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
   exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>',
@@ -285,6 +318,7 @@ let fs = null, uid = null, me = null, installEvt = null, onlineErr = '', onlineR
 let mode = 'online', status = 'lobby';
 let code = null, room = null, unsub = null, busy = false, note = '', force = false, loadTimer = null, sel = null;
 let nick = store.get('pd-nick') || '', avatar = store.get('pd-avatar') || '';
+let buyIn = +(store.get('pd-buyin') || 1000), sayOpen = false, lastSay = 0, fired = new Set(), primed = false, dealtSfx = new Set();
 let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTried = new Set();
 // เวลาที่เครื่องนี้ "เห็น" เหตุการณ์ครั้งแรก ใช้นับถอยหลังและอนิเมชัน (ไม่พึ่งนาฬิกาเครื่องอื่น)
 let seen = new Map();
@@ -407,8 +441,8 @@ async function createRoom() {
   try {
     let c;
     for (let i = 0; i < 5; i++) { c = genCode(); if (!(await getDoc(ref(c))).exists()) break; }
-    await setDoc(ref(c), Object.assign({code: c, created: Date.now(), dealer: uid, phase: 'betting', round: 1, bets: {}, extra: {},
-      players: {[uid]: Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}}, freshRound()));
+    await setDoc(ref(c), Object.assign({code: c, created: Date.now(), host: uid, buyin: buyIn, dealer: uid, phase: 'betting', round: 1, bets: {}, extra: {}, say: {},
+      players: {[uid]: Object.assign(meP(), {chips: buyIn, joined: Date.now(), refills: 0})}}, freshRound()));
     busy = false; enter(c);
   } catch (e) { busy = false; toast(errText(e)); }
 }
@@ -422,12 +456,12 @@ async function joinRoom(c, silent) {
     const d = s.data(), mine = d.players && d.players[uid];
     const n = Object.values(d.players || {}).filter(p => p && p.active).length;
     if (!mine && n >= MAXPPL) { toast('ห้องเต็มแล้ว (' + MAXPPL + ' คน)'); return; }
-    await setDoc(ref(c), {players: {[uid]: mine ? meP() : Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}}, {merge: true});
+    await setDoc(ref(c), {players: {[uid]: mine ? meP() : Object.assign(meP(), {chips: bi(d), joined: Date.now(), refills: 0})}}, {merge: true});
     enter(c);
   } catch (e) { if (!silent) toast(errText(e)); }
 }
 function enter(c) {
-  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = ''; sel = null; seen = new Map();
+  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = ''; sel = null; seen = new Map(); fired = new Set(); primed = false; dealtSfx = new Set(); sayOpen = false;
   try { history.replaceState(null, '', '#' + c); } catch (e) {}
   if (unsub) unsub();
   clearTimeout(loadTimer);
@@ -454,15 +488,15 @@ function toLobby() {
 /* ---------- solo mode ---------- */
 function startSolo(resume) {
   if (!readNick()) return;
-  botTried = new Set(); seen = new Map();
+  botTried = new Set(); seen = new Map(); fired = new Set(); primed = false; dealtSfx = new Set(); sayOpen = false;
   mode = 'solo'; me = 'you'; code = null; status = 'room'; showBots = false; sel = null;
   let saved = null;
   if (resume) { try { saved = JSON.parse(store.get('pd-solo') || 'null'); } catch (e) {} }
   if (saved && saved.players && saved.players.you && saved.extra && saved.v === 3) { room = saved; Object.assign(room.players.you, meP()); if (room.phase === 'playing') seen.set('deal' + room.round, 0); }
   else {
-    const t = Date.now(), players = {you: Object.assign(meP(), {chips: START, joined: t, refills: 0})};
-    for (let i = 1; i <= nBots; i++) players['bot' + i] = {name: BOTN[i - 1], chips: START, joined: t + i, active: true, refills: 0, bot: true};
-    room = Object.assign({v: 3, code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, bets: {}, extra: {}, players}, freshRound());
+    const t = Date.now(), players = {you: Object.assign(meP(), {chips: buyIn, joined: t, refills: 0})};
+    for (let i = 1; i <= nBots; i++) players['bot' + i] = {name: BOTN[i - 1], chips: buyIn, joined: t + i, active: true, refills: 0, bot: true};
+    room = Object.assign({v: 3, buyin: buyIn, say: {}, code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, bets: {}, extra: {}, players}, freshRound());
   }
   store.set('pd-solo', JSON.stringify(room));
   render();
@@ -489,13 +523,14 @@ function botStep() {
     const id = bots.find(b => b !== r.dealer && !(+r.bets[b] > 0));
     if (id) {
       const p = r.players[id];
-      if ((+p.chips || 0) < 10) return act({players: {[id]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}});
-      const opts = [10, 20, 50, 100, 200].filter(v => v <= p.chips / 3 || v === 10);
+      const bs = betSet(r);
+      if ((+p.chips || 0) < bs[0]) return act({players: {[id]: {chips: (+p.chips || 0) + bi(r), refills: (+p.refills || 0) + 1}}});
+      const opts = bs.slice(0, 5).filter(v => v <= p.chips / 3 || v === bs[0]);
       return act({bets: {[id]: opts[rnd(0, opts.length - 1)]}});
     }
     for (const L of legList(r).filter(l => l.buoy)) for (const b of bots) {
       if (b === r.dealer || !once(rd + ':' + L.id + ':' + b)) continue;
-      if (Math.random() < .5) return act({buoyBets: {[L.id]: {[b]: [10, 20, 50][rnd(0, 2)]}}});
+      if (Math.random() < .5) return act({buoyBets: {[L.id]: {[b]: betSet(r)[rnd(0, 2)]}}});
     }
     return;
   }
@@ -507,6 +542,7 @@ function botStep() {
     return;
   }
   if (r.phase !== 'playing' || now < dealAnimEnd(r)) return;
+  if (once(rd + ':talk') && Math.random() < .7) { const b = bots[rnd(0, bots.length - 1)]; if (b) return act({say: {[b]: {t: BOTLINES[rnd(0, BOTLINES.length - 1)], at: now}}}); }
   const ids = r.inRound || [], open = r.open || {}, call = r.call || {};
   // บอทเปิดไพ่ของตัวเองเมื่อถูกเรียก (รอ 1–2.5 วินาที)
   const toOpen = [...ids, 'D'].filter(l => call[l] && !open[l] && isBot(opener(r, l)) && now > Math.max(seenAt('call' + rd + l), dealAnimEnd(r)) + 1200);
@@ -654,6 +690,7 @@ const acts = {
   sel: v => { sel = v; render(); },
   bet: v => {
     const r = room; if (r.phase !== 'betting' || !sel) return;
+    sfx('chip');
     const L = legList(r).find(l => l.id === sel); if (!L) return;
     if (L.buoy) { if (r.dealer === me) return toast('เจ้ามือลงขาบ๊วยไม่ได้'); upd({buoyBets: {[sel]: {[me]: +v}}}); }
     else if (L.owner === me) upd({bets: {[sel]: +v}});
@@ -685,8 +722,13 @@ const acts = {
   },
   claim: () => upd(preDeal(room) ? {dealer: me, phase: 'betting'} : {dealer: me, roundDealer: me, phase: 'betting'}),
   givebot: () => mode === 'solo' && room.phase === 'betting' && upd({dealer: Object.keys(room.players).find(isBot)}),
-  refill: () => { const p = room.players[me] || {}; upd({players: {[me]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}}); },
+  refill: () => { const p = room.players[me] || {}; sfx('chip'); upd({players: {[me]: {chips: (+p.chips || 0) + bi(room), refills: (+p.refills || 0) + 1}}}); toast('เติมเงิน +' + fmt(bi(room))); },
   peek: () => { showBots = !showBots; render(); },
+  say: () => { sayOpen = !sayOpen; render(); if (sayOpen) setTimeout(() => $('#sayin') && $('#sayin').focus(), 50); },
+  sayq: v => say(v),
+  saysend: () => say($('#sayin') && $('#sayin').value),
+  mute: () => { muted = !muted; store.set('pd-mute', muted ? '1' : '0'); if (!muted) { audio(); setTimeout(() => sfx('pop'), 50); } render(); },
+  bi: v => { keepInputs(); buyIn = +v; store.set('pd-buyin', v); render(); },
   leave: async () => { if (mode === 'online' && code) { try { await setDoc(ref(code), {players: {[uid]: {active: false}}}, {merge: true}); } catch (e) {} } toLobby(); },
   copy: async () => {
     const link = location.origin + location.pathname + '#' + code;
@@ -707,7 +749,7 @@ document.addEventListener('click', e => {
   if (b && !b.disabled && acts[b.dataset.a]) { e.stopPropagation(); acts[b.dataset.a](b.dataset.v); }
 });
 document.addEventListener('submit', e => e.preventDefault());
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rules').hidden = true; if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); acts.join(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'sayin') { e.preventDefault(); acts.saysend(); return; } if (e.key === 'Escape') { $('#rules').hidden = true; if (sayOpen) { sayOpen = false; render(); } } if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); acts.join(); } });
 $('#rclose').onclick = () => { $('#rules').hidden = true; };
 $('#rules').onclick = e => { if (e.target.id === 'rules') e.target.hidden = true; };
 $('#avfile').onchange = e => {
@@ -722,6 +764,85 @@ $('#avfile').onchange = e => {
   img.src = url; e.target.value = '';
 };
 
+/* ---------- เสียง (สังเคราะห์ในเครื่อง ไม่ต้องโหลดไฟล์) ---------- */
+let actx = null, muted = store.get('pd-mute') === '1';
+function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); return actx; }
+document.addEventListener('pointerdown', () => audio(), {passive: true});
+function tone(f, t0, dur, type, vol) {
+  const a = actx, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol || .15, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+function noise(t0, dur, vol, hp) {
+  const a = actx, len = Math.max(1, Math.floor(a.sampleRate * dur)), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = b; f.type = 'highpass'; f.frequency.value = hp || 1500; g.gain.value = vol || .2;
+  src.connect(f).connect(g).connect(a.destination); src.start(t0);
+}
+function sfx(name, delay) {
+  if (muted) return; const a = actx; if (!a || a.state !== 'running') return;
+  const t = a.currentTime + (delay || 0) / 1000;
+  try {
+    if (name === 'card') noise(t, .07, .22, 2500);
+    else if (name === 'chip') { tone(2400, t, .06, 'triangle', .1); tone(3100, t + .04, .07, 'triangle', .08); }
+    else if (name === 'riffle') for (let i = 0; i < 14; i++) noise(t + i * .035, .03, .14, 3000);
+    else if (name === 'flip') { noise(t, .05, .18, 1800); tone(660, t, .08, 'triangle', .05); }
+    else if (name === 'alert') { tone(880, t, .15, 'sine', .14); tone(1320, t + .12, .22, 'sine', .11); }
+    else if (name === 'pop') { tone(1000, t, .06, 'sine', .09); tone(1500, t + .03, .06, 'sine', .07); }
+    else if (name === 'pok') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .08, .35, 'triangle', .15));
+    else if (name === 'big') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .07, .45, 'triangle', .15)); for (let i = 0; i < 6; i++) tone(2000 + i * 300, t + .45 + i * .05, .25, 'sine', .04); }
+    else if (name === 'win') [659, 880, 1175].forEach((f, i) => tone(f, t + i * .1, .3, 'sine', .14));
+    else if (name === 'lose') [392, 330, 262].forEach((f, i) => tone(f, t + i * .14, .3, 'sine', .11));
+  } catch (e) {}
+}
+// เอฟเฟกต์: ป๊อก / ไพ่พิเศษ (เซียน เรียง สเตรทฟลัช ตอง) / 3 เด้งขึ้นไป
+function fxTier(cs) {
+  if (cs.length < 2) return null;
+  const e = evalHand(cs);
+  if (e.pok) return {k: 'pok', t: e.name + (e.deng > 1 ? ' · ' + e.deng + ' เด้ง' : '') + '!'};
+  if (e.cat >= 2) return {k: 'big', t: e.name + '!'};
+  if (e.deng >= 3) return {k: 'big', t: e.deng + ' เด้ง!'};
+  return null;
+}
+const revealedCards = (r, id) => (r.results || {})[id] ? valid(r.results[id].cards) : cardsOf(r.hands[id]);
+function fxH(r, id) {
+  const k = 'fx' + r.round + id; if (!seen.has(k)) return '';
+  const dt = Date.now() - seen.get(k); if (dt > 2600) return '';
+  const f = fxTier(revealedCards(r, id)); if (!f) return '';
+  const parts = Array.from({length: 16}, (_, i) => `<i style="--a:${i * 22.5}deg;--r:${46 + (i * 37) % 34}px"></i>`).join('');
+  return `<div class="fx fx-${f.k}" style="--t:-${dt}ms"><span class="burst">${parts}</span><b>${esc(f.t)}</b></div>`;
+}
+function bubH(r, pid) {
+  const s = (r.say || {})[pid]; if (!s || !s.at || !s.t) return '';
+  const k = 'bub' + pid + s.at; if (!seen.has(k)) return '';
+  const dt = Date.now() - seen.get(k); if (dt > 5000) return '';
+  return `<div class="bub" style="--t:-${dt}ms">${esc(String(s.t).slice(0, 40))}</div>`;
+}
+// เหตุการณ์ใหม่ที่ต้องมีเสียง/เอฟเฟกต์ (เล่นครั้งเดียวต่อเหตุการณ์)
+function events(r) {
+  const ev = [];
+  if (r.phase === 'cutting' && (r.cut || {}).by) ev.push(['cut' + r.round, () => sfx('riffle')]);
+  if (r.phase === 'playing' || r.phase === 'result') {
+    [...(r.inRound || []), 'D'].forEach(l => {
+      if (!((r.open || {})[l] || (r.results || {})[l]) || !r.hands[l]) return;
+      ev.push(['rev' + r.round + l, () => { seen.set('fx' + r.round + l, Date.now()); const f = fxTier(revealedCards(r, l)); sfx(f ? f.k : 'flip'); }]);
+    });
+    const mc = myCalls(r);
+    if (mc.length) ev.push(['alert' + r.round + mc.join(','), () => sfx('alert', Math.max(0, dealAnimEnd(r) - Date.now()))]);
+  }
+  if (r.phase === 'result') ev.push(['res' + r.round, () => { const g = myGain(r); if (g > 0) sfx('win', 700); else if (g < 0) sfx('lose', 700); }]);
+  Object.entries(r.say || {}).forEach(([pid, x]) => { if (x && x.at) ev.push(['say' + pid + x.at, () => { seen.set('bub' + pid + x.at, Date.now()); sfx('pop'); }]); });
+  return ev;
+}
+function say(text) {
+  const t = String(text || '').trim().slice(0, 40); if (!t || !room) return;
+  if (Date.now() - lastSay < 1500) return toast('พิมพ์ช้าลงหน่อยนะ');
+  lastSay = Date.now(); sayOpen = false;
+  upd({say: {[me]: {t, at: Date.now()}}});
+}
+
 /* ---------- view ---------- */
 const hue = id => { let h = 7; for (const ch of String(id)) h = (h * 131 + ch.charCodeAt(0) * 47) % 360; return h; };
 function avH(pid, size) {
@@ -730,12 +851,12 @@ function avH(pid, size) {
   return `<span class="av" style="--h:${hue(pid)};${size ? '--s:' + size + 'px' : ''}">${img}</span>`;
 }
 const buoyAv = size => `<span class="av buoy" style="${size ? '--s:' + size + 'px' : ''}">บ๊</span>`;
-const flyAttr = f => f == null ? '' : ` data-fly="${f}"`;
+const flyAttr = (f, k) => f == null ? '' : ` data-fly="${f}" data-fk="${k || ''}"`;
 function cardH(c, i, opt) {
   const o = opt || {}, tag = o.act ? 'button' : 'div';
-  return `<${tag} class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${o.shown ? 'shown' : ''} ${o.act ? 'can' : ''}"${flyAttr(o.fly)} ${o.act ? `data-a="show" data-v="${esc(o.act)}" aria-label="โชว์ไพ่ใบนี้"` : `aria-label="${esc(c)}"`}><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></${tag}>`;
+  return `<${tag} class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${o.shown ? 'shown' : ''} ${o.act ? 'can' : ''}"${flyAttr(o.fly, o.fk)} ${o.act ? `data-a="show" data-v="${esc(o.act)}" aria-label="โชว์ไพ่ใบนี้"` : `aria-label="${esc(c)}"`}><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></${tag}>`;
 }
-const backH = f => `<div class="card back"${flyAttr(f)} aria-label="ไพ่คว่ำ"></div>`;
+const backH = (f, k) => `<div class="card back"${flyAttr(f, k)} aria-label="ไพ่คว่ำ"></div>`;
 // อนิเมชันแจก: ใบที่ k ของที่นั่ง s ออกจากกองเมื่อ (k × จำนวนที่นั่ง + s) × STEP
 function flyDelay(r, id, k) {
   const now = Date.now(), ids = r.inRound || [], s = id === 'D' ? ids.length : ids.indexOf(id);
@@ -751,7 +872,7 @@ function handH(r, id, mineSide) {
   const backed = m.buoy && +(((r.roundBuoy || {})[id] || {})[me] || 0) > 0;
   const all = mineLeg || backed || open || (mode === 'solo' && showBots && (id === 'D' ? isBot(r.dealer) : (m.buoy || isBot(m.owner))));
   const canShow = mineSide && mineLeg && !(h.shown >= 0) && !open && r.phase === 'playing';
-  return cs.map((c, i) => { const f = flyDelay(r, id, i); return all || h.shown === i ? cardH(c, i, {shown: h.shown === i && !open, act: canShow && i < 2 ? id + '|' + i : '', fly: f}) : backH(f); }).join('');
+  return cs.map((c, i) => { const f = flyDelay(r, id, i), fk = r.round + ':' + id + ':' + i; return all || h.shown === i ? cardH(c, i, {shown: h.shown === i && !open, act: canShow && i < 2 ? id + '|' + i : '', fly: f, fk}) : backH(f, fk); }).join('');
 }
 function legStatus(r, id) {
   const res = (r.results || {})[id];
@@ -776,7 +897,7 @@ function tileH(r, L, idx, total) {
   const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
   const move = L.buoy && r.phase === 'betting' && r.dealer === me ? `<span class="mv"><button data-a="mvl" data-v="${esc(L.id)}" aria-label="ย้ายไปทางซ้าย">◀</button><button data-a="mvr" data-v="${esc(L.id)}" aria-label="ย้ายไปทางขวา">▶</button></span>` : '';
   return `<div class="tile ${cls}" ${tap ? `data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0"` : ''}>
-    ${L.buoy ? '<span class="rib">บ๊วย</span>' : ''}
+    ${L.buoy ? '<span class="rib">บ๊วย</span>' : ''}${preDeal(r) ? '' : fxH(r, L.id)}${!L.buoy && L.n === 1 ? bubH(r, L.owner) : ''}
     <div class="th">${L.buoy ? buoyAv(24) : avH(L.owner, 24)}<b>${esc(L.buoy ? 'บ๊วย ' + L.n : name)}</b></div>
     <div class="tm">${metaTxt}</div>
     <div class="cards">${preDeal(r) ? '' : handH(r, L.id, false)}</div>
@@ -793,7 +914,7 @@ function dealerH(r) {
     else if (open) info = `<span class="lab">${esc(label(evalHand(cardsOf(h))))}</span><span class="st">เปิดแล้ว</span>`;
     else info = `<span class="st">${h && h.done ? 'กำลังเปิดไพ่…' : 'ยังไม่เปิด'}</span>`;
   }
-  return `<section class="dealer">${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm"><span class="coin num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
+  return `<section class="dealer">${preDeal(r) ? '' : fxH(r, 'D')}${bubH(r, r.dealer)}${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm"><span class="coin num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
 }
 function mineH(r, myLegs) {
   const n = Math.max(1, myLegs.length), ch = n === 1 ? 'min(13dvh,118px)' : n === 2 ? 'min(11dvh,92px)' : 'min(9dvh,74px)';
@@ -802,13 +923,13 @@ function mineH(r, myLegs) {
     const lab = res ? res.label : h && r.phase === 'playing' ? label(evalHand(cardsOf(h))) : '';
     const st = r.phase === 'betting' ? 'คุณเป็นเจ้ามือ' : r.phase === 'cutting' ? 'รอผู้เล่นตัดไพ่' : '';
     const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, 'D', true);
-    return `<section class="mine" style="--ch:${ch}"><div class="leg dl"><div class="lh">${avH(me, 24)}<b>${esc(pname(me))}</b><span class="tag d">เจ้ามือ</span><span class="tag me">คุณ</span><span class="grow"></span><span class="st"><span class="coin num">${fmt((r.players[me] || {}).chips)}</span></span></div><div class="cards">${cards}</div><div class="lf">${lab ? `<span class="lab">${esc(lab)}</span>` : ''}${st ? `<span class="st">${st}</span>` : ''}${res ? dpH({dp: res.delta}) : ''}</div></div></section>`;
+    return `<section class="mine" style="--ch:${ch}"><div class="leg dl">${preDeal(r) ? '' : fxH(r, 'D')}${bubH(r, me)}<div class="lh">${avH(me, 24)}<b>${esc(pname(me))}</b><span class="tag d">เจ้ามือ</span><span class="tag me">คุณ</span><span class="grow"></span><span class="st"><span class="coin num">${fmt((r.players[me] || {}).chips)}</span></span></div><div class="cards">${cards}</div><div class="lf">${lab ? `<span class="lab">${esc(lab)}</span>` : ''}${st ? `<span class="st">${st}</span>` : ''}${res ? dpH({dp: res.delta}) : ''}</div></div></section>`;
   }
   if (!myLegs.length) return `<section class="mine"><div class="leg dl"><span class="st">ตานี้คุณไม่ได้ลง รอตาถัดไป · ชิป ${fmt((r.players[me] || {}).chips)}</span></div></section>`;
   return `<section class="mine" style="--ch:${ch}">${myLegs.map(L => {
     const s = legStatus(r, L.id), amt = +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
     const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
-    return `<div class="leg ${sel === L.id ? 'sel' : ''}" data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">
+    return `<div class="leg ${sel === L.id ? 'sel' : ''}" data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">${preDeal(r) ? '' : fxH(r, L.id)}${L.n === 1 ? bubH(r, me) : ''}
       <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span><span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
       <div class="cards">${cards}</div>
       <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st"${s.cd ? ` data-cd="${esc(s.cd)}"` : ''}>${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
@@ -830,10 +951,10 @@ function barH(r, legs, myLegs) {
       h += `<div class="acts"><button class="btn" data-a="addbuoy" ${dis || (count >= MAXLEGS ? 'disabled' : '')}>+ ขาบ๊วย</button>${selL && selL.buoy ? `<button class="btn" data-a="dropbuoy" ${dis}>ลบขาบ๊วย</button>` : ''}${solo ? `<button class="btn" data-a="givebot" ${dis}>ให้บอทเป็นเจ้า</button>` : ''}<button class="btn pri" data-a="deal" ${dis || (ready ? '' : 'disabled')}>แจกไพ่</button></div>`;
     } else {
       const tgtBuoy = selL && selL.buoy, cur = tgtBuoy ? +(((r.buoyBets || {})[sel]) || {})[me] || 0 : +((r.bets || {})[sel]) || 0;
-      h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ชิป ${fmt(p.chips)}</small></h2>`;
+      h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ทุน ${fmt(bi(r))}</small></h2>`;
       if (tgtBuoy) h += `<div class="backers">${backers(r, sel).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลง'}</div>`;
-      h += `<div class="chips">${BETS.map(v => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPC[v]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
-      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+      h += `<div class="chips">${betSet(r).map((v, ci) => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPCOL[ci]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v >= 1000 ? (v / 1000) + 'k' : v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
+      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}<button class="btn sm" data-a="refill" ${dis}>เติมเงิน +${fmt(bi(r))}</button>${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
       if (solo && isBot(r.dealer)) h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`;
     }
   } else if (r.phase === 'cutting') {
@@ -881,6 +1002,10 @@ function popupH(r) {
   const names = mine.map(l => l === 'D' ? 'มือเจ้ามือ' : legName(r, Object.assign({id: l}, meta(r, l)))).join(', ');
   return `<div class="pop"><div class="box"><h2>${esc(why)}</h2><p class="mut" style="margin:0">${esc(names)}</p>${preview}<div class="ring" data-ring="${esc(l0)}" style="--p:${left / OPEN_MS}"><b data-cdv="${esc(l0)}">${Math.ceil(left / 1000)}</b></div><button class="btn pri" data-a="open">เปิดไพ่</button><p class="note">ถ้าไม่กดใน 20 วินาที ระบบจะเปิดให้</p></div></div>`;
 }
+function sayH() {
+  return `<div class="saybox" role="dialog" aria-label="ข้อความเหนือหัว"><div class="quick">${PHRASES.map(t => `<button data-a="sayq" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="row"><input id="sayin" maxlength="40" placeholder="พิมพ์ข้อความ (ไม่เกิน 40 ตัว)" autocomplete="off"><button class="btn pri" data-a="saysend">ส่ง</button><button class="btn" data-a="say">ปิด</button></div></div>`;
+}
 function phaseMsg(r) {
   const n = fmt(r.round || 1);
   if (r.phase === 'betting') return `ตาที่ ${n} · วางเดิมพัน`;
@@ -908,16 +1033,17 @@ function lobbyH() {
       <div><label>เจ้ามือ</label><div class="seg" role="group" aria-label="ใครเป็นเจ้ามือ"><button class="${botDealer ? 'on' : ''}" data-a="dl" data-v="1">บอท</button><button class="${botDealer ? '' : 'on'}" data-a="dl" data-v="0">ฉันเอง</button></div></div>
       <button class="btn pri wide" data-a="solo">เริ่มเล่นกับบอท</button>
       ${sc != null ? `<button class="btn wide" data-a="resume">เล่นต่อ · ชิป ${fmt(sc)}</button>` : ''}</div>`;
-  const online = `<div class="mode"><h2>เล่นกับเพื่อน</h2><p class="mut">สร้างห้อง แล้วส่งลิงก์ให้เพื่อน สูงสุด 10 คน</p>
+  const online = `<div class="mode"><h2>เล่นกับเพื่อน</h2><p class="mut">สร้างห้องแล้วส่งลิงก์ให้เพื่อน สูงสุด 10 คน · เข้าห้องเพื่อนจะได้ทุนตามที่เจ้าของห้องตั้ง</p>
       ${onlineErr ? `<div class="warn">${esc(onlineErr)}</div>` : ''}
       <button class="btn ${hashCode() ? '' : 'pri'} wide" data-a="create">สร้างห้องใหม่</button>
       <div><label for="code">หรือเข้าห้องเพื่อน</label><div class="row"><input id="code" maxlength="4" placeholder="รหัส 4 ตัว" value="${esc(codeVal)}" autocapitalize="characters" autocomplete="off"><button class="btn ${hashCode() ? 'pri' : ''}" data-a="join">เข้า</button></div></div></div>`;
   return `<div class="lwrap"><section class="lobby">
     <div class="brand"><div class="spot"><div class="fan">${fan}</div><span class="badge">ป๊อก 9 · 2 เด้ง</span></div>
-      <h1>ป๊อกเด้ง</h1><p class="mut">เล่นกับเพื่อนออนไลน์ หรือซ้อมกับบอท ใช้ชิปสมมติ</p></div>
+      <h1 class="gold">ป๊อกเด้ง</h1><p class="tagline">โต๊ะไพ่ส่วนตัวของแก๊งคุณ เล่นกับเพื่อนออนไลน์ หรือซ้อมกับบอท ใช้ชิปสมมติ</p></div>
     <form class="panel" id="f">
-      <div class="me-row"><button class="pick" type="button" data-a="pick" aria-label="เลือกรูปโปรไฟล์"><span class="av" style="--h:${hue(nick || 'x')}">${myAv}</span><span>รูป</span></button>
-        <div style="flex:1"><label for="nick">ชื่อของคุณ</label><input id="nick" maxlength="16" value="${esc(nick)}" autocomplete="nickname" placeholder="เช่น บอส"></div></div>
+      <div class="me-row"><button class="pick" type="button" data-a="pick" aria-label="เลือกรูปโปรไฟล์"><span class="av" style="--h:${hue(nick || 'x')}">${myAv}</span><span class="e">${avatar ? 'เปลี่ยน' : '+ รูป'}</span></button>
+        <div style="flex:1"><label for="nick">ชื่อบนโต๊ะ</label><input id="nick" maxlength="16" value="${esc(nick)}" autocomplete="nickname" placeholder="เช่น บอส"></div></div>
+      <div class="field"><label>ทุนตั้งต้นต่อคน <span class="mut" style="font-weight:400">(คนสร้างห้องเป็นคนเลือก ทุกคนได้เท่ากัน)</span></label><div class="seg" role="group" aria-label="ทุนตั้งต้น">${BUYINS.map(v => `<button class="${buyIn === v ? 'on' : ''}" data-a="bi" data-v="${v}" aria-pressed="${buyIn === v}">${v >= 1000 ? (v / 1000) + 'k' : v}</button>`).join('')}</div></div>
       <div class="modes">${hashCode() ? online + solo : solo + online}</div>
       <div class="links" style="margin-top:14px"><button class="btn sm" type="button" data-a="rules">กติกา</button>${installEvt ? '<button class="btn sm" type="button" data-a="install">ติดตั้งเป็นแอป</button>' : ''}</div>
       <p class="note" style="margin-top:10px">iPhone: เปิดใน Safari กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จะได้ไอคอนเหมือนแอป</p>
@@ -928,7 +1054,7 @@ function animateCards() {
   const fl = document.querySelectorAll('.card[data-fly]'); if (!fl.length) return;
   const dk = $('#deckpos') || $('.status'), o = dk ? dk.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
   const ox = o.left + o.width / 2, oy = o.top + o.height / 2;
-  fl.forEach(c => { const b = c.getBoundingClientRect(); c.style.setProperty('--dx', (ox - b.left - b.width / 2) + 'px'); c.style.setProperty('--dy', (oy - b.top - b.height / 2) + 'px'); c.style.setProperty('--d', c.dataset.fly + 'ms'); c.classList.add('fly'); });
+  fl.forEach(c => { const fk = c.dataset.fk; if (fk && !dealtSfx.has(fk)) { dealtSfx.add(fk); sfx('card', +c.dataset.fly || 0); } const b = c.getBoundingClientRect(); c.style.setProperty('--dx', (ox - b.left - b.width / 2) + 'px'); c.style.setProperty('--dy', (oy - b.top - b.height / 2) + 'px'); c.style.setProperty('--d', c.dataset.fly + 'ms'); c.classList.add('fly'); });
 }
 let lastAnimFlag = '';
 function render() {
@@ -944,6 +1070,8 @@ function render() {
     Object.keys(r.call || {}).forEach(l => seenAt('call' + r.round + l));
     Object.entries(r.hands).forEach(([l, h]) => { if (h && h.drew) seenAt('draw' + r.round + l); });
   }
+  const ev = events(r);
+  if (!primed) { ev.forEach(([k]) => fired.add(k)); primed = true; } else ev.forEach(([k, f]) => { if (!fired.has(k)) { fired.add(k); f(); } });
   const legs = legList(r), myLegs = legs.filter(l => !l.buoy && l.owner === me), others = legs.filter(l => !(!l.buoy && l.owner === me));
   const selOk = legs.some(l => l.id === sel && (l.owner === me || l.buoy));
   if (!selOk || (r.phase === 'playing' && myLegs.some(l => l.id === sel) && r.hands[sel] && r.hands[sel].done)) {
@@ -956,6 +1084,8 @@ function render() {
   app.innerHTML = `<div class="screen">
     <header class="top"><span class="logo">ป๊อกเด้ง</span>
       <span class="code"><i></i>${solo ? 'โหมดบอท' : esc(code)}</span><span class="grow"></span>
+      <button class="ib" data-a="say" aria-label="พิมพ์ข้อความเหนือหัว" title="ข้อความ">${ICON.chat}</button>
+      <button class="ib ${muted ? 'off' : ''}" data-a="mute" aria-label="${muted ? 'เปิดเสียง' : 'ปิดเสียง'}" title="เสียง">${muted ? ICON.mute : ICON.snd}</button>
       ${solo ? '' : `<button class="ib" data-a="copy" aria-label="คัดลอกลิงก์ชวนเพื่อน" title="คัดลอกลิงก์ชวนเพื่อน">${ICON.link}</button>`}
       <button class="ib" data-a="rules" aria-label="กติกา" title="กติกา">${ICON.help}</button>
       <button class="ib" data-a="leave" aria-label="ออกจากโต๊ะ" title="ออกจากโต๊ะ">${ICON.exit}</button></header>
@@ -965,7 +1095,7 @@ function render() {
     </section>
     ${mineH(r, myLegs)}
     ${barH(r, legs, myLegs)}
-  </div>${popupH(r)}`;
+  </div>${popupH(r)}${sayOpen ? sayH() : ''}`;
   animateCards();
   setTimeout(engine, 0);
 }
