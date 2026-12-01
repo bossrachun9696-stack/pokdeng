@@ -1,5 +1,6 @@
-// เก็บไฟล์หน้าเกมไว้ในเครื่อง ให้เปิดเร็วและติดตั้งเป็นแอปได้ (ข้อมูลห้องยังต้องใช้อินเทอร์เน็ต)
-const CACHE = 'pokdeng-v3';
+// เก็บไฟล์หน้าเกมไว้ในเครื่อง ให้เปิดเร็วและติดตั้งเป็นแอปได้
+// ดึงเวอร์ชันใหม่จากเว็บก่อนเสมอ (ไม่ใช้แคชของเบราว์เซอร์) ถ้าออฟไลน์ค่อยใช้ของที่เก็บไว้
+const CACHE = 'pokdeng-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -9,6 +10,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
+  e.respondWith(fetch(e.request.url, {cache: 'no-cache'}).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
 });

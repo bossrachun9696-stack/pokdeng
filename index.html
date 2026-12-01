@@ -181,6 +181,36 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 .sheet ul{padding-left:20px;margin:6px 0}
 .sheet li{margin:3px 0}
 .sheet h2{margin-top:14px}
+
+/* ขาบ๊วย: สีและลายต่างจากขาอื่นชัดเจน */
+.tile.buoyt{background:repeating-linear-gradient(135deg,rgba(214,160,52,.30) 0 9px,rgba(112,72,8,.30) 9px 18px),#241806;border:2px dashed var(--gold)}
+.rib{position:absolute;top:7px;right:-30px;transform:rotate(35deg);background:var(--gold);color:#2a1c00;font:700 13px/1.3 Kanit,sans-serif;padding:0 32px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mv{display:flex;gap:4px;margin-left:auto;flex:none}
+.buoyt .th{padding-right:24px}
+.acts .btn{min-width:fit-content}
+.mv button{min-height:26px;min-width:30px;border-radius:8px;border:1px solid rgba(243,201,105,.6);background:rgba(0,0,0,.35);color:var(--gold);font:700 13px Kanit,sans-serif;cursor:pointer}
+/* กองไพ่กลางโต๊ะ + ตัดไพ่ */
+.status{position:relative;align-items:center;gap:8px}
+.deck{position:relative;width:34px;height:48px;flex:none}
+.deck i{position:absolute;inset:0;border-radius:5px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(160deg,#1f7a5c,#0a3a2b);box-shadow:inset 0 0 0 2px var(--card),0 2px 6px rgba(0,0,0,.4)}
+.deck i:nth-child(2){transform:translate(-2px,-2px)}
+.deck i:nth-child(3){transform:translate(-4px,-4px)}
+.deck.cut i:nth-child(3){animation:cutA 1.5s ease-in-out both}
+.deck.cut i:nth-child(2){animation:cutB 1.5s ease-in-out both}
+@keyframes cutA{30%{transform:translate(-34px,-6px) rotate(-8deg)}60%{transform:translate(-34px,4px) rotate(-8deg);z-index:0}100%{transform:translate(0,2px)}}
+@keyframes cutB{30%{transform:translate(30px,-2px) rotate(6deg)}60%{transform:translate(30px,-8px) rotate(6deg);z-index:3}100%{transform:translate(-4px,-4px)}}
+.card.fly{animation:fly .45s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--d)}
+@keyframes fly{from{transform:translate(var(--dx),var(--dy)) rotate(-25deg) scale(.55);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.card.fly,.deck.cut i{animation:none}}
+/* ป๊อปอัปเปิดไพ่ / ตัดไพ่ */
+.pop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.pop .box{width:min(100%,360px);display:grid;gap:12px;justify-items:center;text-align:center;padding:20px;border-radius:24px;background:#0b261b;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pop h2{font-size:22px}
+.pop .cards{--ch:84px;justify-content:center}
+.ring{--p:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mint) calc(var(--p)*360deg),rgba(255,255,255,.12) 0);font:700 22px Kanit,sans-serif}
+.ring b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#0b261b;font-weight:700}
+.pop .btn{width:100%;min-height:54px;font-size:18px}
+.cutmsg{font:500 13px Kanit,sans-serif;color:var(--gold);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -204,7 +234,9 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
       <li>ถ้ายังมีที่ว่าง ผู้เล่นเพิ่มขาของตัวเองได้ คนละไม่เกิน 3 ขา</li>
       <li><b>ขาบ๊วย</b>: เจ้ามือเพิ่มขาที่ไม่มีเจ้าของ ใครจะลงเท่าไหร่ก็ได้ คนที่ลงเห็นไพ่และโหวตว่าจะจั่วหรือไม่ (เสียงข้างมาก ถ้าเท่ากันดูยอดเงินที่ลง) ได้เสียแบ่งตามเงินที่ลง</li>
       <li><b>โชว์ไพ่</b>: แตะไพ่ของตัวเอง 1 ใบเพื่อเปิดให้ทุกคนเห็น ปิดกลับไม่ได้</li>
-      <li><b>ตรวจ</b>: ก่อนตัดสินใจจั่ว เจ้ามือเลือกเปิดเทียบกับขาที่จั่วครบ 3 ใบแล้วได้ทีละขา ตามลำดับที่อยากได้</li>
+      <li><b>ตรวจ</b>: ก่อนตัดสินใจจั่ว เจ้ามือเลือกเปิดเทียบกับขาที่จั่วครบ 3 ใบแล้วได้ทีละขา เจ้าของขานั้นต้องกดเปิดเอง</li>
+      <li><b>ตัดไพ่</b>: ก่อนแจก ทุกคนกด "ตัดไพ่" ได้ภายใน 10 วินาที คนแรกที่กดได้ตัด ถ้าไม่มีใครกด ระบบตัดให้</li>
+      <li><b>เปิดไพ่</b>: ไม่มีใครเห็นไพ่คนอื่น เจ้าของต้องเปิดเอง เมื่อเจ้ามือเรียกเปิดหรือได้ป๊อก จะมีป๊อปอัปให้กดภายใน 20 วินาที ไม่กดระบบเปิดให้ ขาบ๊วยสุ่มคนที่ลงหนึ่งคนเป็นคนเปิด</li>
     </ul>
     <h2>บอท</h2>
     <ul>
@@ -235,8 +267,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = n => (Number(n) || 0).toLocaleString('th-TH');
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const clone = o => JSON.parse(JSON.stringify(o));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 const START = 1000, MAXLEGS = 10, MAXPPL = 10, MAXOWN = 3, BETS = [10, 20, 50, 100, 200, 500];
+const CUT_MS = 10000, OPEN_MS = 20000, CUT_ANIM = 1700, STEP = 170, FLY = 450;
 const CHIPC = {10:'#2f6fd6', 20:'#1f9d6a', 50:'#d13b4b', 100:'#22262c', 200:'#7c4dbd', 500:'#c9952b'};
 const BOTN = ['บอทหมี', 'บอทแมว', 'บอทเสือ', 'บอทนกฮูก', 'บอทจิ้งจอก', 'บอทกระต่าย', 'บอทช้าง', 'บอทเป็ด', 'บอทลิง'];
 const SYM = {S:'♠', H:'♥', D:'♦', C:'♣'};
@@ -249,9 +283,12 @@ const ICON = {
 
 let fs = null, uid = null, me = null, installEvt = null, onlineErr = '', onlineReady = false;
 let mode = 'online', status = 'lobby';
-let code = null, room = null, unsub = null, busy = false, note = '', force = false, lastKey = '', loadTimer = null, sel = null;
+let code = null, room = null, unsub = null, busy = false, note = '', force = false, loadTimer = null, sel = null;
 let nick = store.get('pd-nick') || '', avatar = store.get('pd-avatar') || '';
-let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTimer = null, botTried = new Set();
+let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTried = new Set();
+// เวลาที่เครื่องนี้ "เห็น" เหตุการณ์ครั้งแรก ใช้นับถอยหลังและอนิเมชัน (ไม่พึ่งนาฬิกาเครื่องอื่น)
+let seen = new Map();
+const seenAt = k => { if (!seen.has(k)) seen.set(k, Date.now()); return seen.get(k); };
 
 /* ---------- rules engine ---------- */
 const rk = c => c.slice(0, -1), su = c => c.slice(-1);
@@ -278,79 +315,78 @@ const label = h => h.name + (h.deng > 1 ? ' · ' + h.deng + ' เด้ง' : ''
 const cmp = (a, b) => a.cat !== b.cat ? (a.cat > b.cat ? 1 : -1) : a.cat === 0 ? Math.sign(a.pts - b.pts) : 0;
 const valid = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CARD_RE.test(c)).slice(0, 3);
 const cardsOf = h => valid(h && h.cards).slice(0, h && h.drew ? 3 : 2);
-const isPok = h => evalHand(valid(h && h.cards).slice(0, 2)).pok;
-function deck() {
+const first2 = h => valid(h && h.cards).slice(0, 2);
+const isPok = h => evalHand(first2(h)).pok;
+function deck(cutAt) {
   const d = [];
   for (const s of 'SHDC') for (const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']) d.push(r + s);
-  const rnd = new Uint32Array(d.length); crypto.getRandomValues(rnd);
-  for (let i = d.length - 1; i > 0; i--) { const j = rnd[i] % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
-  return d;
+  const x = new Uint32Array(d.length); crypto.getRandomValues(x);
+  for (let i = d.length - 1; i > 0; i--) { const j = x[i] % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+  const c = Math.max(1, Math.min(51, +cutAt || 26));
+  return d.slice(c).concat(d.slice(0, c)); // ตัดไพ่: ยกส่วนบนไปไว้ล่าง
 }
 
-/* ---------- table model: legs ---------- */
-// ขาหลักของผู้เล่น id = player id · ขาเพิ่ม id = "<pid>~2" · ขาบ๊วย id = "b1" · มือเจ้ามือ = "D"
+/* ---------- table model ---------- */
+// ขาหลัก id = player id · ขาเพิ่ม "<pid>~2" · ขาบ๊วย "b1" · มือเจ้ามือ "D"
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const active = r => Object.entries(r.players || {}).filter(([, p]) => p && p.active).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0)).map(([id]) => id);
 const pname = id => (room && room.players && room.players[id] && room.players[id].name) || 'ผู้เล่น';
-const backers = (r, id) => Object.entries((r.phase === 'betting' ? r.buoyBets : r.roundBuoy) && (r.phase === 'betting' ? r.buoyBets : r.roundBuoy)[id] || {}).filter(([, a]) => +a > 0);
+const buoyMap = r => r.phase === 'betting' || r.phase === 'cutting' ? (r.buoyBets || {}) : (r.roundBuoy || {});
+const backers = (r, id) => Object.entries(buoyMap(r)[id] || {}).filter(([, a]) => +a > 0);
 const buoySum = (r, id) => backers(r, id).reduce((a, [, v]) => a + +v, 0);
+const preDeal = r => r.phase === 'betting' || r.phase === 'cutting';
 function legList(r) {
-  if (r.phase !== 'betting') return (r.inRound || []).map(id => Object.assign({id}, (r.legMeta || {})[id] || {}));
-  const L = [];
-  active(r).filter(id => id !== r.dealer).forEach(id => L.push({id, owner: id, n: 1}));
-  Object.entries(r.extra || {}).filter(([, v]) => v && v.on && v.owner !== r.dealer && r.players[v.owner] && r.players[v.owner].active)
-    .sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).forEach(([k, v]) => L.push({id: k, owner: v.owner, n: v.n}));
-  Object.entries(r.buoys || {}).filter(([, v]) => v && v.on).sort((a, b) => a[1].n - b[1].n).forEach(([k, v]) => L.push({id: k, owner: '', buoy: true, n: v.n}));
-  return L;
+  if (!preDeal(r)) return (r.inRound || []).map(id => Object.assign({id}, (r.legMeta || {})[id] || {}));
+  const base = [];
+  active(r).filter(id => id !== r.dealer).forEach(id => {
+    base.push({id, owner: id, n: 1});
+    Object.entries(r.extra || {}).filter(([, v]) => v && v.on && v.owner === id).sort((a, b) => a[1].n - b[1].n).forEach(([k, v]) => base.push({id: k, owner: id, n: v.n}));
+  });
+  Object.entries(r.buoys || {}).filter(([, v]) => v && v.on).sort((a, b) => (a[1].pos - b[1].pos) || (a[1].n - b[1].n))
+    .forEach(([k, v]) => base.splice(Math.max(0, Math.min(+v.pos || 0, base.length)), 0, {id: k, owner: '', buoy: true, n: v.n}));
+  return base;
 }
-const legName = (r, L) => L.buoy ? 'ขาบ๊วย ' + L.n : (L.name && r.phase !== 'betting' ? L.name : pname(L.owner) + (L.n > 1 ? ' · ขา ' + L.n : ''));
+const legName = (r, L) => L.buoy ? 'ขาบ๊วย ' + L.n : (L.name && !preDeal(r) ? L.name : pname(L.owner) + (L.n > 1 ? ' · ขา ' + L.n : ''));
 function buoyVote(r, id) {
   const bs = backers(r, id), v = (r.votes || {})[id] || {};
   const voted = bs.filter(([p]) => typeof v[p] === 'boolean');
   let yes = 0, no = 0, ym = 0, nm = 0;
   voted.forEach(([p, a]) => { if (v[p]) { yes++; ym += +a; } else { no++; nm += +a; } });
-  const drew = yes !== no ? yes > no : ym > nm;
-  return {complete: isPok(r.hands[id]) || (bs.length > 0 && voted.length === bs.length), drew: isPok(r.hands[id]) ? false : drew, yes, no, total: bs.length};
+  const pok = isPok(r.hands[id]) || (r.hands[id] && r.hands[id].done);
+  return {complete: pok || (bs.length > 0 && voted.length === bs.length), drew: pok ? !!r.hands[id].drew : (yes !== no ? yes > no : ym > nm), yes, no, total: bs.length};
 }
-function legDone(r, id) { const m = (r.legMeta || {})[id] || {}; return m.buoy ? buoyVote(r, id).complete : !!(r.hands[id] && r.hands[id].done); }
-function legDrew(r, id) { const m = (r.legMeta || {})[id] || {}; return m.buoy ? buoyVote(r, id).drew : !!(r.hands[id] && r.hands[id].drew); }
-// เทียบขาหนึ่งกับเจ้ามือ คืนผล + ยอดได้เสียของแต่ละคน (acc)
+const meta = (r, id) => (r.legMeta || {})[id] || {};
+function legDone(r, id) { return meta(r, id).buoy ? buoyVote(r, id).complete : !!(r.hands[id] && r.hands[id].done); }
+function legDrew(r, id) { return meta(r, id).buoy ? buoyVote(r, id).drew : !!(r.hands[id] && r.hands[id].drew); }
+// ใครเป็นคนเปิดขานี้: เจ้าของ / คนที่ถูกสุ่มของขาบ๊วย / เจ้ามือ
+const opener = (r, id) => id === 'D' ? r.dealer : meta(r, id).buoy ? meta(r, id).opener : meta(r, id).owner;
 function settleLeg(r, id, dCards, drew, acc) {
-  const m = (r.legMeta || {})[id] || {}, h = Object.assign({}, r.hands[id], {drew});
+  const m = meta(r, id), h = Object.assign({}, r.hands[id], {drew});
   const pc = cardsOf(h), ph = evalHand(pc), dh = evalHand(dCards), c = cmp(ph, dh);
   const mult = c > 0 ? ph.deng : c < 0 ? -dh.deng : 0;
   let total = 0;
   if (m.buoy) for (const [p, a] of Object.entries((r.roundBuoy || {})[id] || {})) { if (+a > 0) { const d = +a * mult; acc[p] = (acc[p] || 0) + d; total += d; } }
   else { total = (+(r.roundBets || {})[id] || 0) * mult; acc[m.owner] = (acc[m.owner] || 0) + total; }
   acc[r.dealer] = (acc[r.dealer] || 0) - total;
-  return {delta: total, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph), mult};
+  return {delta: total, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph), mult, leg: 1};
 }
 const chipsPatch = (r, acc) => Object.fromEntries(Object.entries(acc).filter(([p]) => r.players[p]).map(([p, d]) => [p, {chips: (+r.players[p].chips || 0) + d}]));
-function finalPatch(r, dDrew) {
-  const dh = Object.assign({}, r.hands.D, {drew: dDrew}), dc = cardsOf(dh), acc = {}, results = {};
-  let dsum = 0;
-  Object.values(r.results || {}).forEach(x => { if (x && x.leg) dsum -= x.delta; });
-  (r.inRound || []).forEach(id => { if (r.results && r.results[id]) return; const res = settleLeg(r, id, dc, legDrew(r, id), acc); res.leg = 1; results[id] = res; dsum -= res.delta; });
-  results.D = {delta: dsum, out: dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie', cards: dc, label: label(evalHand(dc))};
-  const hands = {D: {drew: dDrew, done: true}};
-  (r.inRound || []).forEach(id => { if ((r.legMeta[id] || {}).buoy) hands[id] = {drew: legDrew(r, id), done: true}; });
-  return {phase: 'result', hands, results, players: chipsPatch(r, acc)};
-}
+const dealAnimEnd = r => seenAt('deal' + r.round) + (2 * ((r.inRound || []).length + 1)) * STEP + FLY;
+const openDeadline = (r, id) => Math.max(seenAt('call' + r.round + id), dealAnimEnd(r)) + OPEN_MS;
 
-/* ---------- storage: online (Firestore) or solo ---------- */
-function merge(t, p) { for (const k in p) { if (isObj(p[k]) && isObj(t[k])) merge(t[k], p[k]); else t[k] = isObj(p[k]) ? merge({}, p[k]) : Array.isArray(p[k]) ? p[k].slice() : p[k]; } return t; }
+/* ---------- storage ---------- */
+function merge(t, p) { for (const k in p) { if (isObj(p[k]) && isObj(t[k]) && Object.keys(p[k]).length) merge(t[k], p[k]); else t[k] = isObj(p[k]) ? merge({}, p[k]) : Array.isArray(p[k]) ? p[k].slice() : p[k]; } return t; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 const errText = e => e && e.code === 'permission-denied' ? 'ฐานข้อมูลไม่อนุญาตให้บันทึก' : e && e.code === 'resource-exhausted' ? 'โควตาฟรีของ Firebase วันนี้เต็มแล้ว' : 'เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง';
 const ref = c => fdoc(fs, 'rooms', c);
-// replace=true แทนที่ทั้งฟิลด์บนสุด (ใช้ตอนเริ่มตาใหม่) · ปกติจะผสานเฉพาะส่วนที่เปลี่ยน
 async function upd(patch, replace) {
   if (mode === 'solo') {
     if (replace) Object.assign(room, clone(patch)); else merge(room, clone(patch));
     store.set('pd-solo', JSON.stringify(room));
-    render(); botTick(); return true;
+    render(); return true;
   }
   if (busy || !code) return false;
-  busy = true; render();
+  busy = true;
   let ok = true;
   try { if (replace) await updateDoc(ref(code), patch); else await setDoc(ref(code), patch, {merge: true}); } catch (e) { ok = false; toast(errText(e)); }
   busy = false; render();
@@ -364,14 +400,15 @@ function readNick() {
 }
 const meP = () => Object.assign({name: nick, active: true}, avatar ? {avatar} : {});
 function needOnline() { if (onlineReady) return true; toast(onlineErr || 'กำลังเชื่อมต่อเซิร์ฟเวอร์ รอสักครู่'); return false; }
+const freshRound = () => ({inRound: [], hands: {}, results: {}, votes: {}, open: {}, call: {}, checked: {}, cut: {}, buoys: {}, buoyBets: {}});
 async function createRoom() {
   if (!readNick() || !needOnline() || busy) return;
   busy = true;
   try {
     let c;
     for (let i = 0; i < 5; i++) { c = genCode(); if (!(await getDoc(ref(c))).exists()) break; }
-    await setDoc(ref(c), {code: c, created: Date.now(), dealer: uid, phase: 'betting', round: 1, inRound: [], bets: {}, extra: {}, buoys: {}, buoyBets: {}, hands: {}, results: {}, votes: {},
-      players: {[uid]: Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}});
+    await setDoc(ref(c), Object.assign({code: c, created: Date.now(), dealer: uid, phase: 'betting', round: 1, bets: {}, extra: {},
+      players: {[uid]: Object.assign(meP(), {chips: START, joined: Date.now(), refills: 0})}}, freshRound()));
     busy = false; enter(c);
   } catch (e) { busy = false; toast(errText(e)); }
 }
@@ -390,7 +427,7 @@ async function joinRoom(c, silent) {
   } catch (e) { if (!silent) toast(errText(e)); }
 }
 function enter(c) {
-  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = ''; sel = null;
+  mode = 'online'; me = uid; code = c; store.set('pd-room', c); room = null; status = 'room'; note = ''; sel = null; seen = new Map();
   try { history.replaceState(null, '', '#' + c); } catch (e) {}
   if (unsub) unsub();
   clearTimeout(loadTimer);
@@ -398,39 +435,41 @@ function enter(c) {
   unsub = onSnapshot(ref(c), {includeMetadataChanges: true}, s => {
     if (!s.metadata.fromCache) { clearTimeout(loadTimer); note = ''; }
     if (!s.exists()) { if (!s.metadata.fromCache) { toast('ห้องนี้ไม่มีแล้ว'); toLobby(); } return; }
+    const first = !room;
     room = s.data();
-    if (room.phase !== 'betting' && room.roundDealer) room.dealer = room.roundDealer;
+    if (!preDeal(room) && room.roundDealer) room.dealer = room.roundDealer;
+    if (first && room.phase === 'playing') seen.set('deal' + room.round, 0); // เข้ามากลางตา: ไม่ต้องเล่นอนิเมชันแจก
     render();
   }, () => { clearTimeout(loadTimer); note = 'การเชื่อมต่อห้องหลุด รีเฟรชหน้าเพื่อเข้าใหม่'; render(); });
   render();
 }
 function toLobby() {
-  if (unsub) unsub(); unsub = null; clearTimeout(botTimer);
+  if (unsub) unsub(); unsub = null;
   if (mode === 'online') store.set('pd-room', '');
   code = null; room = null; mode = 'online'; me = uid; status = 'lobby'; sel = null;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   render();
 }
 
-/* ---------- solo mode with bots ---------- */
+/* ---------- solo mode ---------- */
 function startSolo(resume) {
   if (!readNick()) return;
-  clearTimeout(botTimer); botTried = new Set();
+  botTried = new Set(); seen = new Map();
   mode = 'solo'; me = 'you'; code = null; status = 'room'; showBots = false; sel = null;
   let saved = null;
   if (resume) { try { saved = JSON.parse(store.get('pd-solo') || 'null'); } catch (e) {} }
-  if (saved && saved.players && saved.players.you && saved.extra) { room = saved; Object.assign(room.players.you, meP()); }
+  if (saved && saved.players && saved.players.you && saved.extra && saved.v === 3) { room = saved; Object.assign(room.players.you, meP()); if (room.phase === 'playing') seen.set('deal' + room.round, 0); }
   else {
     const t = Date.now(), players = {you: Object.assign(meP(), {chips: START, joined: t, refills: 0})};
     for (let i = 1; i <= nBots; i++) players['bot' + i] = {name: BOTN[i - 1], chips: START, joined: t + i, active: true, refills: 0, bot: true};
-    room = {code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, inRound: [], bets: {}, extra: {}, buoys: {}, buoyBets: {}, hands: {}, results: {}, votes: {}, players};
+    room = Object.assign({v: 3, code: 'SOLO', dealer: botDealer ? 'bot1' : 'you', phase: 'betting', round: 1, bets: {}, extra: {}, players}, freshRound());
   }
   store.set('pd-solo', JSON.stringify(room));
-  render(); botTick();
+  render();
 }
 const isBot = id => !!(room && room.players[id] && room.players[id].bot);
 function botDraw(h, dealer) {
-  const two = evalHand(valid(h.cards).slice(0, 2));
+  const two = evalHand(first2(h));
   if (two.pok) return false;
   const p = two.pts, x = Math.random();
   if (p <= 3) return true;
@@ -439,77 +478,154 @@ function botDraw(h, dealer) {
   return false;
 }
 const once = k => { if (botTried.has(k)) return false; botTried.add(k); return true; };
-function botTick() { if (mode !== 'solo') return; clearTimeout(botTimer); botTimer = setTimeout(botStep, 600 + Math.random() * 500); }
+let botNext = 0;
 function botStep() {
-  const r = room; if (mode !== 'solo' || !r) return;
+  const r = room, now = Date.now();
+  if (mode !== 'solo' || !r || now < botNext) return;
+  const act = p => { botNext = now + rnd(500, 1000); upd(p); };
   const bots = Object.keys(r.players).filter(isBot), rd = r.round;
   if (r.phase === 'betting') {
-    if (isBot(r.dealer) && once(rd + ':addbuoy') && Math.random() < .5 && 1 + legList(r).length < MAXLEGS) return addBuoy();
+    if (isBot(r.dealer) && once(rd + ':addbuoy') && Math.random() < .5 && 1 + legList(r).length < MAXLEGS) { botNext = now + 700; return addBuoy(rnd(0, legList(r).length)); }
     const id = bots.find(b => b !== r.dealer && !(+r.bets[b] > 0));
     if (id) {
       const p = r.players[id];
-      if ((+p.chips || 0) < 10) return upd({players: {[id]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}});
+      if ((+p.chips || 0) < 10) return act({players: {[id]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}});
       const opts = [10, 20, 50, 100, 200].filter(v => v <= p.chips / 3 || v === 10);
-      return upd({bets: {[id]: opts[Math.floor(Math.random() * opts.length)]}});
+      return act({bets: {[id]: opts[rnd(0, opts.length - 1)]}});
     }
     for (const L of legList(r).filter(l => l.buoy)) for (const b of bots) {
       if (b === r.dealer || !once(rd + ':' + L.id + ':' + b)) continue;
-      if (Math.random() < .5) return upd({buoyBets: {[L.id]: {[b]: [10, 20, 50][Math.floor(Math.random() * 3)]}}});
+      if (Math.random() < .5) return act({buoyBets: {[L.id]: {[b]: [10, 20, 50][rnd(0, 2)]}}});
     }
     return;
   }
-  if (r.phase === 'playing') {
-    const ids = r.inRound || [];
-    const id = ids.find(l => (r.legMeta[l] || {}).owner && isBot(r.legMeta[l].owner) && !r.hands[l].done);
-    if (id) return upd({hands: {[id]: {drew: botDraw(r.hands[id], false), done: true}}});
-    for (const l of ids.filter(l => (r.legMeta[l] || {}).buoy && !isPok(r.hands[l]))) {
-      const b = backers(r, l).map(([p]) => p).find(p => isBot(p) && typeof ((r.votes || {})[l] || {})[p] !== 'boolean');
-      if (b) return upd({votes: {[l]: {[b]: botDraw(r.hands[l], false)}}});
+  if (r.phase === 'cutting') {
+    const c = r.cut || {};
+    if (!c.by && now > seenAt('cutstart' + rd) + 3000 && once(rd + ':cut') && Math.random() < .7) {
+      const b = bots.filter(x => x !== r.dealer); if (b.length) return act({cut: {by: b[rnd(0, b.length - 1)], at: rnd(8, 44)}});
     }
-    if (isBot(r.dealer) && ids.every(l => legDone(r, l))) {
-      const dpts = evalHand(valid(r.hands.D.cards).slice(0, 2)).pts;
-      const chk = ids.find(l => !r.results[l] && legDrew(r, l));
-      if (chk && dpts >= 5) return checkLeg(chk, r.dealer);
-      upd(finalPatch(r, botDraw(r.hands.D, true)));
-    }
+    return;
+  }
+  if (r.phase !== 'playing' || now < dealAnimEnd(r)) return;
+  const ids = r.inRound || [], open = r.open || {}, call = r.call || {};
+  // บอทเปิดไพ่ของตัวเองเมื่อถูกเรียก (รอ 1–2.5 วินาที)
+  const toOpen = [...ids, 'D'].filter(l => call[l] && !open[l] && isBot(opener(r, l)) && now > Math.max(seenAt('call' + rd + l), dealAnimEnd(r)) + 1200);
+  if (toOpen.length) return act({open: {[toOpen[0]]: true}});
+  const id = ids.find(l => meta(r, l).owner && isBot(meta(r, l).owner) && !r.hands[l].done);
+  if (id) return act({hands: {[id]: {drew: botDraw(r.hands[id], false), done: true}}});
+  for (const l of ids.filter(l => meta(r, l).buoy && !legDone(r, l))) {
+    const b = backers(r, l).map(([p]) => p).find(p => isBot(p) && typeof ((r.votes || {})[l] || {})[p] !== 'boolean');
+    if (b) return act({votes: {[l]: {[b]: botDraw(r.hands[l], false)}}});
+  }
+  if (isBot(r.dealer) && !r.hands.D.done && ids.every(l => legDone(r, l))) {
+    const pending = ids.some(l => (r.checked || {})[l] && !(r.results || {})[l]);
+    if (pending) return;
+    const chk = ids.find(l => !(r.checked || {})[l] && !(r.results || {})[l] && legDrew(r, l));
+    if (chk && evalHand(first2(r.hands.D)).pts >= 5) { botNext = now + 800; return checkLeg(chk, r.dealer); }
+    botNext = now + 900; return dealerFinal(botDraw(r.hands.D, true), r.dealer);
   }
 }
 
-/* ---------- game actions ---------- */
-async function deal(by) {
+/* ---------- table engine: run by the dealer's device (or this device in solo) ---------- */
+let engBusy = false;
+async function engine() {
+  const r = room; if (!r || status !== 'room' || engBusy || busy) return;
+  if (!(mode === 'solo' || r.dealer === me)) return;
+  const now = Date.now();
+  engBusy = true;
+  try {
+    if (r.phase === 'cutting') {
+      const c = r.cut || {};
+      if (c.by) { if (now > seenAt('cutdone' + r.round) + CUT_ANIM) await doDeal(c.at); }
+      else if (now > seenAt('cutstart' + r.round) + CUT_MS) await upd({cut: {by: 'auto', at: rnd(8, 44)}});
+      return;
+    }
+    if (r.phase !== 'playing') return;
+    const ids = r.inRound || [], open = r.open || {}, call = r.call || {}, res = r.results || {}, D = r.hands.D || {};
+    // เกินเวลา: ระบบเปิดให้
+    const late = [...ids, 'D'].filter(l => call[l] && !open[l] && now > openDeadline(r, l) + 1500);
+    if (late.length) return void await upd({open: Object.fromEntries(late.map(l => [l, true]))});
+    // เทียบขาที่เปิดแล้ว
+    const ready = ids.filter(l => !res[l] && open[l] && (D.done || (r.checked || {})[l]));
+    if (ready.length) {
+      const acc = {}, results = {}, hands = {};
+      ready.forEach(l => {
+        const chk = (r.checked || {})[l];
+        results[l] = settleLeg(r, l, chk ? first2(D) : cardsOf(D), chk ? true : legDrew(r, l), acc);
+        if (meta(r, l).buoy) hands[l] = {drew: chk ? true : legDrew(r, l), done: true};
+      });
+      const patch = {results, players: chipsPatch(r, acc)};
+      if (Object.keys(hands).length) patch.hands = hands; // Firestore: ส่ง {} ว่างตอน merge จะล้างทั้งฟิลด์
+      return void await upd(patch);
+    }
+    if (D.done && open.D && ids.every(l => res[l])) {
+      let dsum = 0; ids.forEach(l => { dsum -= +res[l].delta || 0; });
+      const dc = cardsOf(D);
+      await upd({phase: 'result', results: {D: {delta: dsum, out: dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie', cards: dc, label: label(evalHand(dc))}}});
+    }
+  } finally { engBusy = false; }
+}
+
+/* ---------- actions ---------- */
+function startDeal(by) {
   const r = room;
   if (r.dealer !== by || r.phase !== 'betting') return;
-  const L = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).slice(0, MAXLEGS - 1);
+  const L = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0);
   if (!L.length) return toast('ยังไม่มีใครลงเดิมพัน');
-  const d = deck(), hands = {}, legMeta = {}, roundBets = {}, roundBuoy = {};
+  upd({phase: 'cutting', cut: {by: '', at: 0}});
+}
+async function doDeal(cutAt) {
+  const r = room;
+  if (r.phase !== 'cutting') return;
+  const L = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).slice(0, MAXLEGS - 1);
+  if (!L.length) return upd({phase: 'betting'});
+  const d = deck(cutAt), hands = {}, legMeta = {}, roundBets = {}, roundBuoy = {}, call = {};
+  // แจกทีละใบวนรอบโต๊ะ 2 รอบ แล้วไพ่ใบที่ 3 ของแต่ละขาเป็นใบถัดไปในกอง
+  const seats = [...L.map(l => l.id), 'D'], cards = Object.fromEntries(seats.map(s => [s, []]));
+  for (let k = 0; k < 2; k++) seats.forEach(s => cards[s].push(d.shift()));
+  seats.forEach(s => cards[s].push(d.shift()));
+  const dPok = evalHand(cards.D.slice(0, 2)).pok;
   L.forEach(l => {
-    const cards = d.splice(0, 3);
-    hands[l.id] = {cards, drew: false, done: !!evalHand(cards.slice(0, 2)).pok, shown: -1};
-    legMeta[l.id] = {owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)};
-    if (l.buoy) roundBuoy[l.id] = Object.fromEntries(backers(r, l.id).map(([p, a]) => [p, +a])); else roundBets[l.id] = +r.bets[l.id];
+    const pok = evalHand(cards[l.id].slice(0, 2)).pok;
+    hands[l.id] = {cards: cards[l.id], drew: false, done: pok || dPok, shown: -1};
+    const bs = l.buoy ? backers(r, l.id) : [];
+    legMeta[l.id] = Object.assign({owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)}, l.buoy ? {opener: bs[rnd(0, bs.length - 1)][0]} : {});
+    if (l.buoy) roundBuoy[l.id] = Object.fromEntries(bs.map(([p, a]) => [p, +a])); else roundBets[l.id] = +r.bets[l.id];
+    if (pok || dPok) call[l.id] = 1;
   });
-  hands.D = {cards: d.splice(0, 3), drew: false, done: false, shown: -1};
-  const patch = {phase: 'playing', inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}};
-  force = false; sel = null;
-  if (!(await upd(patch, true))) return;
-  if (isPok(hands.D)) { const nr = Object.assign(clone(r), clone(patch)); await upd(finalPatch(nr, false)); }
+  hands.D = {cards: cards.D, drew: false, done: dPok, shown: -1};
+  if (dPok) call.D = 1;
+  sel = null; force = false;
+  await upd({phase: 'playing', inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}, open: {}, call, checked: {}}, true);
 }
 function checkLeg(id, by) {
   const r = room;
-  if (r.dealer !== by || r.phase !== 'playing' || (r.results || {})[id] || !legDone(r, id) || !legDrew(r, id) || r.hands.D.done) return;
-  const acc = {}, res = settleLeg(r, id, valid(r.hands.D.cards).slice(0, 2), true, acc);
-  res.leg = 1;
-  const p = {results: {[id]: res}, players: chipsPatch(r, acc)};
-  if ((r.legMeta[id] || {}).buoy) p.hands = {[id]: {drew: true, done: true}};
-  upd(p);
+  if (r.dealer !== by || r.phase !== 'playing' || (r.checked || {})[id] || (r.results || {})[id] || r.hands.D.done || !legDone(r, id) || !legDrew(r, id)) return;
+  upd({checked: {[id]: true}, call: {[id]: 1}});
 }
-function addBuoy() {
+function dealerFinal(drawIt, by) {
+  const r = room;
+  if (r.dealer !== by || r.phase !== 'playing' || r.hands.D.done) return;
+  const call = {D: 1}; (r.inRound || []).forEach(l => { if (!(r.results || {})[l] && !(r.open || {})[l]) call[l] = 1; });
+  upd({hands: {D: {drew: drawIt, done: true}}, open: {D: true}, call});
+}
+function addBuoy(pos, mine) {
   const r = room;
   if (r.phase !== 'betting') return;
   if (1 + legList(r).length >= MAXLEGS) return toast('โต๊ะเต็ม 10 ขาแล้ว');
   const used = Object.values(r.buoys || {}).filter(v => v && v.on).map(v => v.n);
   let n = 1; while (used.includes(n)) n++;
-  upd({buoys: {['b' + n]: {n, on: true}}});
+  if (mine) sel = 'b' + n;
+  upd({buoys: {['b' + n]: {n, on: true, pos: pos == null ? legList(r).length : pos}}});
+}
+function moveBuoy(id, dir) {
+  const r = room; if (r.phase !== 'betting' || r.dealer !== me) return;
+  const L = legList(r), i = L.findIndex(l => l.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= L.length) return;
+  // ตำแหน่งของขาบ๊วย = ลำดับที่นั่งในโต๊ะ
+  const F = L.filter(l => l.id !== id); F.splice(j, 0, L[i]);
+  const patch = {buoys: {}}; F.forEach((l, k) => { if (l.buoy) patch.buoys[l.id] = {pos: k}; });
+  upd(patch);
 }
 function addLeg() {
   const r = room;
@@ -521,12 +637,14 @@ function addLeg() {
   sel = me + '~' + n;
   upd({extra: {[sel]: {owner: me, n, on: true, t: Date.now()}}});
 }
+const myCalls = r => r.phase !== 'playing' ? [] : [...(r.inRound || []), 'D'].filter(l => (r.call || {})[l] && !(r.open || {})[l] && opener(r, l) === me);
+function openMine() { const ls = myCalls(room); if (ls.length) upd({open: Object.fromEntries(ls.map(l => [l, true]))}); }
 const myGain = r => {
   let g = 0;
   for (const [id, x] of Object.entries(r.results || {})) {
     if (!x) continue;
     if (id === 'D') { if (r.dealer === me) g += +x.delta || 0; continue; }
-    const m = (r.legMeta || {})[id] || {};
+    const m = meta(r, id);
     if (m.buoy) g += (+((r.roundBuoy || {})[id] || {})[me] || 0) * (+x.mult || 0);
     else if (m.owner === me) g += +x.delta || 0;
   }
@@ -542,26 +660,30 @@ const acts = {
   },
   addleg: addLeg,
   dropleg: () => { if (room.phase === 'betting' && sel && sel.startsWith(me + '~')) { const id = sel; sel = me; upd({extra: {[id]: {on: false}}, bets: {[id]: 0}}); } },
-  addbuoy: addBuoy,
+  addbuoy: () => addBuoy(undefined, true),
+  mvl: v => moveBuoy(v, -1),
+  mvr: v => moveBuoy(v, 1),
   dropbuoy: () => { if (room.phase === 'betting' && room.dealer === me && sel && /^b\d+$/.test(sel)) { const id = sel; sel = null; upd({buoys: {[id]: {on: false}}}); } },
-  deal: () => deal(me),
-  botdeal: () => mode === 'solo' && isBot(room.dealer) && deal(room.dealer),
+  deal: () => startDeal(me),
+  botdeal: () => mode === 'solo' && isBot(room.dealer) && startDeal(room.dealer),
+  cut: () => { const r = room; if (r.phase === 'cutting' && !(r.cut || {}).by && r.dealer !== me) upd({cut: {by: me, at: rnd(8, 44)}}); },
   draw: () => sel && upd({hands: {[sel]: {drew: true, done: true}}}),
   stand: () => sel && upd({hands: {[sel]: {drew: false, done: true}}}),
   vote: v => sel && upd({votes: {[sel]: {[me]: v === '1'}}}),
-  show: v => { const [id, i] = String(v).split('|'); const h = room.hands[id]; if (room.phase === 'playing' && h && !(h.shown >= 0)) upd({hands: {[id]: {shown: +i}}}); },
+  show: v => { const [id, i] = String(v).split('|'); const h = room.hands[id]; if (room.phase === 'playing' && h && !(h.shown >= 0) && !(room.open || {})[id]) upd({hands: {[id]: {shown: +i}}}); },
+  open: openMine,
   check: v => checkLeg(v, me),
-  ddraw: () => { const r = room; if (r.dealer === me && r.phase === 'playing') upd(finalPatch(r, true)); },
-  dstand: () => { const r = room; if (r.dealer === me && r.phase === 'playing') upd(finalPatch(r, false)); },
+  ddraw: () => dealerFinal(true, me),
+  dstand: () => dealerFinal(false, me),
   force: () => { force = true; render(); },
   next: () => {
     const r = room;
     if (!((r.dealer === me || mode === 'solo') && r.phase === 'result')) return;
-    const patch = {phase: 'betting', round: (+r.round || 1) + 1, inRound: [], hands: {}, results: {}, votes: {}, buoys: {}, buoyBets: {}};
+    const patch = Object.assign({phase: 'betting', round: (+r.round || 1) + 1}, freshRound());
     if (mode === 'solo') patch.bets = Object.fromEntries(Object.entries(r.bets || {}).filter(([k]) => !isBot(k.split('~')[0])));
     sel = null; upd(patch, true);
   },
-  claim: () => upd(room.phase === 'betting' ? {dealer: me} : {dealer: me, roundDealer: me, phase: 'betting'}),
+  claim: () => upd(preDeal(room) ? {dealer: me, phase: 'betting'} : {dealer: me, roundDealer: me, phase: 'betting'}),
   givebot: () => mode === 'solo' && room.phase === 'betting' && upd({dealer: Object.keys(room.players).find(isBot)}),
   refill: () => { const p = room.players[me] || {}; upd({players: {[me]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}}); },
   peek: () => { showBots = !showBots; render(); },
@@ -588,7 +710,6 @@ document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rules').hidden = true; if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); acts.join(); } });
 $('#rclose').onclick = () => { $('#rules').hidden = true; };
 $('#rules').onclick = e => { if (e.target.id === 'rules') e.target.hidden = true; };
-// รูปโปรไฟล์: ตัดเป็นสี่เหลี่ยมจัตุรัส ย่อเหลือ 96px
 $('#avfile').onchange = e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
@@ -602,7 +723,6 @@ $('#avfile').onchange = e => {
 };
 
 /* ---------- view ---------- */
-let fresh = false;
 const hue = id => { let h = 7; for (const ch of String(id)) h = (h * 131 + ch.charCodeAt(0) * 47) % 360; return h; };
 function avH(pid, size) {
   const p = (room && room.players && room.players[pid]) || {}, name = p.name || '?';
@@ -610,120 +730,135 @@ function avH(pid, size) {
   return `<span class="av" style="--h:${hue(pid)};${size ? '--s:' + size + 'px' : ''}">${img}</span>`;
 }
 const buoyAv = size => `<span class="av buoy" style="${size ? '--s:' + size + 'px' : ''}">บ๊</span>`;
+const flyAttr = f => f == null ? '' : ` data-fly="${f}"`;
 function cardH(c, i, opt) {
-  return `<${opt && opt.act ? 'button' : 'div'} class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${fresh ? 'in' : ''} ${opt && opt.shown ? 'shown' : ''} ${opt && opt.act ? 'can' : ''}" style="--i:${i}" ${opt && opt.act ? `data-a="show" data-v="${esc(opt.act)}" aria-label="โชว์ไพ่ใบนี้"` : `aria-label="${esc(c)}"`}><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></${opt && opt.act ? 'button' : 'div'}>`;
+  const o = opt || {}, tag = o.act ? 'button' : 'div';
+  return `<${tag} class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${o.shown ? 'shown' : ''} ${o.act ? 'can' : ''}"${flyAttr(o.fly)} ${o.act ? `data-a="show" data-v="${esc(o.act)}" aria-label="โชว์ไพ่ใบนี้"` : `aria-label="${esc(c)}"`}><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></${tag}>`;
 }
-const backH = i => `<div class="card back ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="ไพ่คว่ำ"></div>`;
-// ไพ่ของขาหนึ่ง: ใครเห็นอะไรบ้าง
+const backH = f => `<div class="card back"${flyAttr(f)} aria-label="ไพ่คว่ำ"></div>`;
+// อนิเมชันแจก: ใบที่ k ของที่นั่ง s ออกจากกองเมื่อ (k × จำนวนที่นั่ง + s) × STEP
+function flyDelay(r, id, k) {
+  const now = Date.now(), ids = r.inRound || [], s = id === 'D' ? ids.length : ids.indexOf(id);
+  const t0 = k < 2 ? seenAt('deal' + r.round) + (k * (ids.length + 1) + s) * STEP : seenAt('draw' + r.round + id);
+  return now < t0 + FLY ? Math.max(0, t0 - now) : null;
+}
 function handH(r, id, mineSide) {
   const res = (r.results || {})[id];
   if (res) return valid(res.cards).map((c, i) => cardH(c, i)).join('');
   const h = r.hands[id]; if (!h) return '';
-  const cs = cardsOf(h), m = (r.legMeta || {})[id] || {};
+  const cs = cardsOf(h), m = meta(r, id), open = (r.open || {})[id];
   const mineLeg = id === 'D' ? r.dealer === me : m.owner === me;
   const backed = m.buoy && +(((r.roundBuoy || {})[id] || {})[me] || 0) > 0;
-  const all = mineLeg || backed || isPok(h) || (mode === 'solo' && showBots && (id === 'D' ? isBot(r.dealer) : (m.buoy || isBot(m.owner))));
-  const canShow = mineSide && mineLeg && !(h.shown >= 0) && r.phase === 'playing';
-  return cs.map((c, i) => all || h.shown === i ? cardH(c, i, {shown: h.shown === i, act: canShow && i < 2 ? id + '|' + i : ''}) : backH(i)).join('');
+  const all = mineLeg || backed || open || (mode === 'solo' && showBots && (id === 'D' ? isBot(r.dealer) : (m.buoy || isBot(m.owner))));
+  const canShow = mineSide && mineLeg && !(h.shown >= 0) && !open && r.phase === 'playing';
+  return cs.map((c, i) => { const f = flyDelay(r, id, i); return all || h.shown === i ? cardH(c, i, {shown: h.shown === i && !open, act: canShow && i < 2 ? id + '|' + i : '', fly: f}) : backH(f); }).join('');
 }
 function legStatus(r, id) {
   const res = (r.results || {})[id];
   if (res) return {lab: res.label, hot: evalHand(valid(res.cards)).cat > 0, dp: res.delta, out: res.out};
-  if (r.phase === 'betting') return {};
-  const h = r.hands[id], m = (r.legMeta || {})[id] || {};
-  if (isPok(h)) return {lab: evalHand(valid(h.cards).slice(0, 2)).name, hot: true, st: 'ป๊อก!'};
+  if (preDeal(r)) return {};
+  const h = r.hands[id], m = meta(r, id), open = (r.open || {})[id], called = (r.call || {})[id];
   const mineLeg = m.owner === me || (m.buoy && +(((r.roundBuoy || {})[id] || {})[me] || 0) > 0);
-  const lab = mineLeg ? label(evalHand(cardsOf(h))) : '';
-  if (m.buoy) { const v = buoyVote(r, id); return {lab, st: v.complete ? (v.drew ? 'มติ: จั่ว' : 'มติ: ไม่จั่ว') : `โหวต ${v.yes + v.no}/${v.total}`}; }
-  return {lab, st: h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…'};
+  const e = evalHand(cardsOf(h)), lab = mineLeg || open ? label(e) : '', hot = (mineLeg || open) && e.cat > 0;
+  if (open) return {lab, hot, st: 'รอเทียบ'};
+  if (called) return {lab, hot, st: 'กำลังเปิดไพ่…', cd: id};
+  if (m.buoy) { const v = buoyVote(r, id); return {lab, hot, st: v.complete ? (v.drew ? 'มติ: จั่ว' : 'มติ: ไม่จั่ว') : `โหวต ${v.yes + v.no}/${v.total}`}; }
+  return {lab, hot, st: h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…'};
 }
 const dpH = s => s.dp == null ? '' : `<span class="dp ${s.dp > 0 ? 'win' : s.dp < 0 ? 'lose' : 'tie'}">${s.dp > 0 ? '+' : ''}${fmt(s.dp)}</span>`;
-function tileH(r, L) {
+function tileH(r, L, idx, total) {
   const s = legStatus(r, L.id), name = legName(r, L);
-  const amt = L.buoy ? buoySum(r, L.id) : +((r.phase === 'betting' ? r.bets : r.roundBets) || {})[L.id] || 0;
+  const amt = L.buoy ? buoySum(r, L.id) : +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
   const p = L.buoy ? null : (r.players[L.owner] || {});
-  const meta = L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
-  const canCheck = r.dealer === me && r.phase === 'playing' && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
-  const tap = L.buoy && r.dealer !== me && (r.phase === 'betting' || +(((r.roundBuoy || {})[L.id] || {})[me] || 0) > 0) || (L.buoy && r.dealer === me && r.phase === 'betting');
+  const metaTxt = L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
+  const canCheck = r.dealer === me && r.phase === 'playing' && !(r.checked || {})[L.id] && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
+  const tap = L.buoy && (r.phase === 'betting' || +(((r.roundBuoy || {})[L.id] || {})[me] || 0) > 0);
   const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
-  const cards = r.phase === 'betting' ? '' : handH(r, L.id, false);
+  const move = L.buoy && r.phase === 'betting' && r.dealer === me ? `<span class="mv"><button data-a="mvl" data-v="${esc(L.id)}" aria-label="ย้ายไปทางซ้าย">◀</button><button data-a="mvr" data-v="${esc(L.id)}" aria-label="ย้ายไปทางขวา">▶</button></span>` : '';
   return `<div class="tile ${cls}" ${tap ? `data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0"` : ''}>
-    <div class="th">${L.buoy ? buoyAv(24) : avH(L.owner, 24)}<b>${esc(name)}</b></div>
-    <div class="tm">${meta}</div>
-    <div class="cards">${cards}</div>
-    <div class="tf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st && !canCheck ? `<span class="st">${esc(s.st)}</span>` : ''}${dpH(s)}${canCheck ? `<button class="chk" data-a="check" data-v="${esc(L.id)}">ตรวจ</button>` : ''}</div>
+    ${L.buoy ? '<span class="rib">บ๊วย</span>' : ''}
+    <div class="th">${L.buoy ? buoyAv(24) : avH(L.owner, 24)}<b>${esc(L.buoy ? 'บ๊วย ' + L.n : name)}</b></div>
+    <div class="tm">${metaTxt}</div>
+    <div class="cards">${preDeal(r) ? '' : handH(r, L.id, false)}</div>
+    <div class="tf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st && !canCheck ? `<span class="st"${s.cd ? ` data-cd="${esc(s.cd)}"` : ''}>${esc(s.st)}</span>` : ''}${dpH(s)}${canCheck ? `<button class="chk" data-a="check" data-v="${esc(L.id)}">ตรวจ</button>` : ''}${move}</div>
   </div>`;
 }
 function dealerH(r) {
-  const p = r.players[r.dealer] || {}, res = (r.results || {}).D;
+  const p = r.players[r.dealer] || {}, res = (r.results || {}).D, open = (r.open || {}).D, h = r.hands.D;
   let cards = '', info = '';
-  if (r.phase === 'betting') info = '<span class="st">รอแจกไพ่</span>';
-  else { cards = handH(r, 'D', false); if (res) info = `<span class="lab">${esc(res.label)}</span>${dpH({dp: res.delta})}`; else info = `<span class="st">${r.hands.D && r.hands.D.done ? '' : 'รอเปิดไพ่'}</span>`; }
-  return `<section class="dealer">${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm">ชิป <span class="num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
+  if (preDeal(r)) info = `<span class="st">${r.phase === 'cutting' ? 'กำลังตัดไพ่' : 'รอแจกไพ่'}</span>`;
+  else {
+    cards = handH(r, 'D', false);
+    if (res) info = `<span class="lab">${esc(res.label)}</span>${dpH({dp: res.delta})}`;
+    else if (open) info = `<span class="lab">${esc(label(evalHand(cardsOf(h))))}</span><span class="st">เปิดแล้ว</span>`;
+    else info = `<span class="st">${h && h.done ? 'กำลังเปิดไพ่…' : 'ยังไม่เปิด'}</span>`;
+  }
+  return `<section class="dealer">${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm"><span class="coin num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
 }
 function mineH(r, myLegs) {
   const n = Math.max(1, myLegs.length), ch = n === 1 ? 'min(13dvh,118px)' : n === 2 ? 'min(11dvh,92px)' : 'min(9dvh,74px)';
   if (r.dealer === me) {
     const res = (r.results || {}).D, h = r.hands.D;
-    let st = r.phase === 'betting' ? 'คุณเป็นเจ้ามือ' : '';
     const lab = res ? res.label : h && r.phase === 'playing' ? label(evalHand(cardsOf(h))) : '';
-    const cards = r.phase === 'betting' ? '<div class="slot"></div><div class="slot"></div>' : handH(r, 'D', true);
-    return `<section class="mine" style="--ch:${ch}"><div class="leg dl"><div class="lh">${avH(me, 24)}<b>${esc(pname(me))}</b><span class="tag d">เจ้ามือ</span><span class="tag me">คุณ</span><span class="grow"></span><span class="st">ชิป <span class="num">${fmt((r.players[me] || {}).chips)}</span></span></div><div class="cards">${cards}</div><div class="lf">${lab ? `<span class="lab">${esc(lab)}</span>` : ''}${st ? `<span class="st">${st}</span>` : ''}${res ? dpH({dp: res.delta}) : ''}</div></div></section>`;
+    const st = r.phase === 'betting' ? 'คุณเป็นเจ้ามือ' : r.phase === 'cutting' ? 'รอผู้เล่นตัดไพ่' : '';
+    const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, 'D', true);
+    return `<section class="mine" style="--ch:${ch}"><div class="leg dl"><div class="lh">${avH(me, 24)}<b>${esc(pname(me))}</b><span class="tag d">เจ้ามือ</span><span class="tag me">คุณ</span><span class="grow"></span><span class="st"><span class="coin num">${fmt((r.players[me] || {}).chips)}</span></span></div><div class="cards">${cards}</div><div class="lf">${lab ? `<span class="lab">${esc(lab)}</span>` : ''}${st ? `<span class="st">${st}</span>` : ''}${res ? dpH({dp: res.delta}) : ''}</div></div></section>`;
   }
   if (!myLegs.length) return `<section class="mine"><div class="leg dl"><span class="st">ตานี้คุณไม่ได้ลง รอตาถัดไป · ชิป ${fmt((r.players[me] || {}).chips)}</span></div></section>`;
   return `<section class="mine" style="--ch:${ch}">${myLegs.map(L => {
-    const s = legStatus(r, L.id), amt = +((r.phase === 'betting' ? r.bets : r.roundBets) || {})[L.id] || 0;
-    const cards = r.phase === 'betting' ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
+    const s = legStatus(r, L.id), amt = +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
+    const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
     return `<div class="leg ${sel === L.id ? 'sel' : ''}" data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">
       <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span><span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
       <div class="cards">${cards}</div>
-      <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st">${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
+      <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st"${s.cd ? ` data-cd="${esc(s.cd)}"` : ''}>${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
   }).join('')}</section>`;
 }
 const waitH = t => `<div class="wait"><span class="dots"><i></i><i></i><i></i></span>${esc(t)}</div>`;
 function barH(r, legs, myLegs) {
   const isD = r.dealer === me, solo = mode === 'solo', p = r.players[me] || {}, dis = busy ? 'disabled' : '';
   const dAway = !(r.players[r.dealer] && r.players[r.dealer].active);
-  const selL = legs.find(l => l.id === sel) || myLegs.find(l => l.id === sel);
+  const selL = legs.find(l => l.id === sel);
   let h = '';
   if (dAway && !isD) h += `<div class="warn">เจ้ามือออกไปแล้ว <button class="btn sm" data-a="claim" ${dis}>รับเป็นเจ้ามือ</button></div>`;
   const count = 1 + legList(r).length;
   if (r.phase === 'betting') {
+    const ready = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).length;
     if (isD) {
-      const ready = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).length;
       h += `<h2>คุณเป็นเจ้ามือ <small>โต๊ะ ${count}/${MAXLEGS} ขา · พร้อมเล่น ${ready} ขา</small></h2>`;
-      if (selL && selL.buoy) h += `<div class="backers">${backers(r, selL.id).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลงขาบ๊วยนี้'}</div>`;
-      h += `<div class="acts"><button class="btn" data-a="addbuoy" ${dis || (count >= MAXLEGS ? 'disabled' : '')}>+ ขาบ๊วย</button>${selL && selL.buoy ? `<button class="btn" data-a="dropbuoy" ${dis}>ลบขาบ๊วยนี้</button>` : ''}${solo ? `<button class="btn" data-a="givebot" ${dis}>ให้บอทเป็นเจ้ามือ</button>` : ''}<button class="btn pri" data-a="deal" ${dis || (ready ? '' : 'disabled')}>แจกไพ่</button></div>`;
+      if (selL && selL.buoy) h += `<div class="backers">${backers(r, selL.id).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลงขาบ๊วยนี้ · กด ◀ ▶ ที่ช่องเพื่อย้ายที่นั่ง'}</div>`;
+      h += `<div class="acts"><button class="btn" data-a="addbuoy" ${dis || (count >= MAXLEGS ? 'disabled' : '')}>+ ขาบ๊วย</button>${selL && selL.buoy ? `<button class="btn" data-a="dropbuoy" ${dis}>ลบขาบ๊วย</button>` : ''}${solo ? `<button class="btn" data-a="givebot" ${dis}>ให้บอทเป็นเจ้า</button>` : ''}<button class="btn pri" data-a="deal" ${dis || (ready ? '' : 'disabled')}>แจกไพ่</button></div>`;
     } else {
-      const tgtBuoy = selL && selL.buoy, cur = tgtBuoy ? +(r.buoyBets && r.buoyBets[sel] || {})[me] || 0 : +((r.bets || {})[sel]) || 0;
+      const tgtBuoy = selL && selL.buoy, cur = tgtBuoy ? +(((r.buoyBets || {})[sel]) || {})[me] || 0 : +((r.bets || {})[sel]) || 0;
       h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ชิป ${fmt(p.chips)}</small></h2>`;
       if (tgtBuoy) h += `<div class="backers">${backers(r, sel).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลง'}</div>`;
       h += `<div class="chips">${BETS.map(v => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPC[v]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
-      const mine = myLegs.length;
-      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || mine >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
-      if (solo && isBot(r.dealer)) { const ready = legList(r).some(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0); h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`; }
+      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+      if (solo && isBot(r.dealer)) h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`;
     }
+  } else if (r.phase === 'cutting') {
+    const c = r.cut || {};
+    h += c.by ? waitH((c.by === 'auto' ? 'ระบบ' : pname(c.by)) + ' ตัดไพ่แล้ว กำลังแจก…') : isD ? waitH('รอผู้เล่นตัดไพ่') : `<button class="btn pri wide" data-a="cut">ตัดไพ่</button>`;
   } else if (r.phase === 'playing') {
-    const ids = r.inRound || [];
+    const ids = r.inRound || [], D = r.hands.D || {};
     const wait = ids.filter(l => !legDone(r, l));
     if (isD) {
-      const ok = !wait.length || force, chk = ids.filter(l => !(r.results || {})[l] && legDone(r, l) && legDrew(r, l)).length;
-      h += wait.length ? waitH('รอ ' + wait.map(l => legName(r, Object.assign({id: l}, r.legMeta[l]))).join(', ')) : `<h2>ถึงตาเจ้ามือ ${chk ? `<small>แตะ "ตรวจ" ที่ขาสามใบเพื่อเปิดก่อนได้ (${chk} ขา)</small>` : ''}</h2>`;
-      h += `<div class="acts"><button class="btn pri" data-a="ddraw" ${dis || (ok ? '' : 'disabled')}>จั่ว แล้วเปิด</button><button class="btn" data-a="dstand" ${dis || (ok ? '' : 'disabled')}>ไม่จั่ว เปิดเลย</button>${solo ? `<button class="btn" style="flex:0 0 auto" data-a="peek">${showBots ? 'ซ่อน' : 'ดูไพ่บอท'}</button>` : ''}</div>`;
-      if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (ขาที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
-      if (!(r.hands.D.shown >= 0)) h += `<p class="note opt">แตะไพ่ของคุณ 1 ใบเพื่อโชว์ข่มขวัญได้</p>`;
-    } else if (selL && selL.buoy && +(((r.roundBuoy || {})[sel] || {})[me] || 0) > 0) {
+      if (D.done) h += waitH('เรียกเปิดไพ่แล้ว รอทุกคนเปิด');
+      else {
+        const ok = !wait.length || force, pend = ids.some(l => (r.checked || {})[l] && !(r.results || {})[l]);
+        const chk = ids.filter(l => !(r.checked || {})[l] && !(r.results || {})[l] && legDone(r, l) && legDrew(r, l)).length;
+        h += wait.length ? waitH('รอ ' + wait.map(l => legName(r, Object.assign({id: l}, meta(r, l)))).join(', ')) : pend ? waitH('รอขาที่ตรวจเปิดไพ่') : `<h2>ถึงตาเจ้ามือ ${chk ? `<small>แตะ "ตรวจ" ที่ขาสามใบเพื่อเปิดก่อนได้ (${chk} ขา)</small>` : ''}</h2>`;
+        h += `<div class="acts"><button class="btn pri" data-a="ddraw" ${dis || (ok && !pend ? '' : 'disabled')}>จั่ว แล้วเปิดไพ่</button><button class="btn" data-a="dstand" ${dis || (ok && !pend ? '' : 'disabled')}>ไม่จั่ว เปิดไพ่</button>${solo ? `<button class="btn" style="flex:0 0 auto" data-a="peek">${showBots ? 'ซ่อน' : 'ดูไพ่บอท'}</button>` : ''}</div>`;
+        if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (ขาที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
+        if (!(D.shown >= 0)) h += `<p class="note opt">แตะไพ่ของคุณ 1 ใบเพื่อโชว์ข่มขวัญได้</p>`;
+      }
+    } else if (selL && selL.buoy && +(((r.roundBuoy || {})[sel] || {})[me] || 0) > 0 && !legDone(r, sel)) {
       const v = buoyVote(r, sel), my = ((r.votes || {})[sel] || {})[me];
       h += `<h2>${esc(legName(r, selL))} <small>โหวตแล้ว ${v.yes + v.no}/${v.total} · จั่ว ${v.yes} · ไม่จั่ว ${v.no}</small></h2>`;
-      if (isPok(r.hands[sel])) h += waitH('ป๊อก! ไม่ต้องโหวต');
-      else if (typeof my === 'boolean') h += waitH('คุณโหวต' + (my ? 'จั่ว' : 'ไม่จั่ว') + ' รอคนอื่น');
-      else h += `<div class="two"><button class="btn pri" data-a="vote" data-v="1" ${dis}>โหวตจั่ว</button><button class="btn" data-a="vote" data-v="0" ${dis}>โหวตไม่จั่ว</button></div>`;
+      h += typeof my === 'boolean' ? waitH('คุณโหวต' + (my ? 'จั่ว' : 'ไม่จั่ว') + ' รอคนอื่น') : `<div class="two"><button class="btn pri" data-a="vote" data-v="1" ${dis}>โหวตจั่ว</button><button class="btn" data-a="vote" data-v="0" ${dis}>โหวตไม่จั่ว</button></div>`;
     } else if (selL && !selL.buoy && selL.owner === me && !r.hands[sel].done) {
       h += `<h2>${myLegs.length > 1 ? 'ขา ' + selL.n + ': ' : ''}จั่วใบที่ 3 ไหม <small>${!(r.hands[sel].shown >= 0) ? 'แตะไพ่ 1 ใบเพื่อโชว์ได้' : ''}</small></h2><div class="two"><button class="btn pri" data-a="draw" ${dis}>จั่ว</button><button class="btn" data-a="stand" ${dis}>ไม่จั่ว</button></div>`;
-    } else {
-      const todo = myLegs.find(l => !r.hands[l.id].done);
-      h += todo ? waitH('แตะขาที่ยังไม่ได้ตัดสินใจ') : waitH(wait.length ? 'รอคนอื่นตัดสินใจ' : 'รอเจ้ามือเปิดไพ่');
-    }
+    } else h += waitH(myLegs.some(l => !r.hands[l.id].done) ? 'แตะขาที่ยังไม่ได้ตัดสินใจ' : D.done ? 'เจ้ามือเรียกเปิดไพ่แล้ว' : wait.length ? 'รอคนอื่นตัดสินใจ' : 'รอเจ้ามือ');
     if (solo && !isD) h += `<button class="btn sm opt" data-a="peek">${showBots ? 'ซ่อนไพ่บอท' : 'ดูไพ่บอท'}</button>`;
   } else {
     const g = myGain(r);
@@ -732,21 +867,43 @@ function barH(r, legs, myLegs) {
   }
   return `<section class="bar">${h}</section>`;
 }
+function popupH(r) {
+  const now = Date.now();
+  if (r.phase === 'cutting' && !(r.cut || {}).by && r.dealer !== me) {
+    const left = Math.max(0, seenAt('cutstart' + r.round) + CUT_MS - now);
+    return `<div class="pop"><div class="box"><h2>ตัดไพ่ก่อนแจก</h2><p class="mut" style="margin:0">ใครกดก่อนได้ตัด ถ้าไม่มีใครกด ระบบตัดให้</p><div class="ring" data-ring="cut" style="--p:${left / CUT_MS}"><b data-cdv="cut">${Math.ceil(left / 1000)}</b></div><button class="btn pri" data-a="cut">ตัดไพ่</button></div></div>`;
+  }
+  const mine = myCalls(r);
+  if (!mine.length || now < dealAnimEnd(r)) return '';
+  const l0 = mine[0], left = Math.max(0, openDeadline(r, l0) - now);
+  const why = l0 === 'D' ? (isPok(r.hands.D) && !(r.hands.D.drew) ? 'คุณได้ป๊อก! เปิดไพ่' : 'เปิดไพ่เจ้ามือ') : (r.checked || {})[l0] ? 'เจ้ามือขอตรวจ' : isPok(r.hands[l0]) && !r.hands.D.done ? 'ได้ป๊อก! เปิดไพ่เลย' : 'เจ้ามือเรียกเปิดไพ่';
+  const preview = mine.map(l => `<div class="cards">${cardsOf(r.hands[l]).map((c, i) => cardH(c, i)).join('')}</div>`).join('');
+  const names = mine.map(l => l === 'D' ? 'มือเจ้ามือ' : legName(r, Object.assign({id: l}, meta(r, l)))).join(', ');
+  return `<div class="pop"><div class="box"><h2>${esc(why)}</h2><p class="mut" style="margin:0">${esc(names)}</p>${preview}<div class="ring" data-ring="${esc(l0)}" style="--p:${left / OPEN_MS}"><b data-cdv="${esc(l0)}">${Math.ceil(left / 1000)}</b></div><button class="btn pri" data-a="open">เปิดไพ่</button><p class="note">ถ้าไม่กดใน 20 วินาที ระบบจะเปิดให้</p></div></div>`;
+}
 function phaseMsg(r) {
   const n = fmt(r.round || 1);
   if (r.phase === 'betting') return `ตาที่ ${n} · วางเดิมพัน`;
-  if (r.phase === 'playing') return `ตาที่ ${n} · จั่วหรือไม่จั่ว`;
+  if (r.phase === 'cutting') { const c = r.cut || {}; return c.by ? `${c.by === 'auto' ? 'ระบบ' : esc(pname(c.by))} ตัดไพ่` : 'รอตัดไพ่'; }
+  if (r.phase === 'playing') return (r.hands.D && r.hands.D.done) ? `ตาที่ ${n} · เปิดไพ่` : `ตาที่ ${n} · จั่วหรือไม่จั่ว`;
   return `สรุปผลตาที่ ${n}`;
+}
+function deckH(r) {
+  const now = Date.now(), c = r.cut || {};
+  const show = r.phase === 'cutting' || (r.phase === 'playing' && now < dealAnimEnd(r));
+  if (!show) return '';
+  const cutting = r.phase === 'cutting' && c.by && now < seenAt('cutdone' + r.round) + CUT_ANIM;
+  return `<span class="deck ${cutting ? 'cut' : ''}" id="deckpos"><i></i><i></i><i></i></span>`;
 }
 function hashCode() { const h = location.hash.slice(1).toUpperCase(); return /^[A-Z0-9]{4}$/.test(h) ? h : ''; }
 function keepInputs() { const n = $('#nick'), c = $('#code'); if (n) nick = n.value; if (c) keepInputs.code = c.value; }
 function lobbyH() {
   let saved = null; try { saved = JSON.parse(store.get('pd-solo') || 'null'); } catch (e) {}
-  const sc = saved && saved.players && saved.players.you && saved.extra ? saved.players.you.chips : null;
+  const sc = saved && saved.v === 3 && saved.players && saved.players.you ? saved.players.you.chips : null;
   const codeVal = keepInputs.code ?? hashCode();
-  const fan = backH(0) + ['4H', '5H'].map((c, i) => cardH(c, i + 1)).join('');
+  const fan = backH() + ['4H', '5H'].map((c, i) => cardH(c, i + 1)).join('');
   const myAv = avatar ? `<img src="${avatar}" alt="">` : esc([...(nick || '?')][0]);
-  const solo = `<div class="mode"><h2>เล่นกับบอท</h2><p class="mut">ซ้อมคนเดียว บอทวางเดิมพัน ลงขาบ๊วย และตัดสินใจเอง</p>
+  const solo = `<div class="mode"><h2>เล่นกับบอท</h2><p class="mut">ซ้อมคนเดียว บอทวางเดิมพัน ตัดไพ่ ลงขาบ๊วย และเปิดไพ่เอง</p>
       <div><label>จำนวนบอท</label><div class="seg" role="group" aria-label="จำนวนบอท">${[1,3,5,7,9].map(i => `<button class="${nBots === i ? 'on' : ''}" data-a="nb" data-v="${i}" aria-pressed="${nBots === i}">${i}</button>`).join('')}</div></div>
       <div><label>เจ้ามือ</label><div class="seg" role="group" aria-label="ใครเป็นเจ้ามือ"><button class="${botDealer ? 'on' : ''}" data-a="dl" data-v="1">บอท</button><button class="${botDealer ? '' : 'on'}" data-a="dl" data-v="0">ฉันเอง</button></div></div>
       <button class="btn pri wide" data-a="solo">เริ่มเล่นกับบอท</button>
@@ -766,24 +923,36 @@ function lobbyH() {
       <p class="note" style="margin-top:10px">iPhone: เปิดใน Safari กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จะได้ไอคอนเหมือนแอป</p>
     </form></section></div>`;
 }
+// หลัง render: ไพ่ที่กำลังแจก บินออกจากกองกลางโต๊ะ
+function animateCards() {
+  const fl = document.querySelectorAll('.card[data-fly]'); if (!fl.length) return;
+  const dk = $('#deckpos') || $('.status'), o = dk ? dk.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const ox = o.left + o.width / 2, oy = o.top + o.height / 2;
+  fl.forEach(c => { const b = c.getBoundingClientRect(); c.style.setProperty('--dx', (ox - b.left - b.width / 2) + 'px'); c.style.setProperty('--dy', (oy - b.top - b.height / 2) + 'px'); c.style.setProperty('--d', c.dataset.fly + 'ms'); c.classList.add('fly'); });
+}
+let lastAnimFlag = '';
 function render() {
   document.body.classList.toggle('play', status === 'room');
-  if (status === 'lobby') { keepInputs(); fresh = false; app.innerHTML = lobbyH(); return; }
+  if (status === 'lobby') { keepInputs(); app.innerHTML = lobbyH(); return; }
   if (!room) { app.innerHTML = `<div class="lwrap"><p class="mut">กำลังเข้าห้อง ${esc(code)}…</p>${note ? `<p class="warn">${esc(note)}</p><button class="btn" data-a="leave">กลับหน้าแรก</button>` : ''}</div>`; return; }
   const r = room;
   r.players = r.players || {}; r.hands = r.hands || {}; r.results = r.results || {};
-  const key = mode + ':' + r.round + ':' + r.phase;
-  fresh = key !== lastKey && r.phase === 'playing' && lastKey.endsWith('betting');
-  lastKey = key;
+  // บันทึกเวลาที่เห็นเหตุการณ์ครั้งแรก
+  if (r.phase === 'cutting') { seenAt('cutstart' + r.round); if ((r.cut || {}).by) seenAt('cutdone' + r.round); }
+  if (r.phase === 'playing') {
+    seenAt('deal' + r.round);
+    Object.keys(r.call || {}).forEach(l => seenAt('call' + r.round + l));
+    Object.entries(r.hands).forEach(([l, h]) => { if (h && h.drew) seenAt('draw' + r.round + l); });
+  }
   const legs = legList(r), myLegs = legs.filter(l => !l.buoy && l.owner === me), others = legs.filter(l => !(!l.buoy && l.owner === me));
-  // เลือกขาอัตโนมัติ: ขาของตัวเองที่ยังต้องตัดสินใจ หรือขาแรก
   const selOk = legs.some(l => l.id === sel && (l.owner === me || l.buoy));
   if (!selOk || (r.phase === 'playing' && myLegs.some(l => l.id === sel) && r.hands[sel] && r.hands[sel].done)) {
-    const todo = r.phase === 'playing' ? myLegs.find(l => !r.hands[l.id].done) || legs.find(l => l.buoy && +(((r.roundBuoy || {})[l.id] || {})[me] || 0) > 0 && !buoyVote(r, l.id).complete) : null;
+    const todo = r.phase === 'playing' ? myLegs.find(l => !r.hands[l.id].done) || legs.find(l => l.buoy && +(((r.roundBuoy || {})[l.id] || {})[me] || 0) > 0 && !legDone(r, l.id)) : null;
     if (todo) sel = todo.id; else if (!selOk) sel = myLegs[0] ? myLegs[0].id : null;
   }
   const n = others.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols));
   const solo = mode === 'solo';
+  lastAnimFlag = animFlag(r);
   app.innerHTML = `<div class="screen">
     <header class="top"><span class="logo">ป๊อกเด้ง</span>
       <span class="code"><i></i>${solo ? 'โหมดบอท' : esc(code)}</span><span class="grow"></span>
@@ -791,13 +960,38 @@ function render() {
       <button class="ib" data-a="rules" aria-label="กติกา" title="กติกา">${ICON.help}</button>
       <button class="ib" data-a="leave" aria-label="ออกจากโต๊ะ" title="ออกจากโต๊ะ">${ICON.exit}</button></header>
     ${r.dealer === me ? (note ? `<p class="warn">${esc(note)}</p>` : '<div></div>') : r.players[r.dealer] ? dealerH(r) : '<div class="empty">ยังไม่มีเจ้ามือ</div>'}
-    <section class="felt" aria-label="โต๊ะ"><div class="status"><span>${phaseMsg(r)}</span></div>
-      ${n ? `<div class="others" style="--cols:${cols};--rows:${rows}">${others.map(L => tileH(r, L)).join('')}</div>` : `<div class="empty">${solo ? 'ไม่มีผู้เล่นอื่นตานี้' : 'ยังไม่มีเพื่อนในห้อง แตะไอคอนลิงก์ด้านบนแล้วส่งให้เพื่อน'}</div>`}
+    <section class="felt" aria-label="โต๊ะ"><div class="status">${deckH(r)}<span>${phaseMsg(r)}</span></div>
+      ${n ? `<div class="others" style="--cols:${cols};--rows:${rows}">${others.map((L, i) => tileH(r, L, i, n)).join('')}</div>` : `<div class="empty">${solo ? 'ไม่มีผู้เล่นอื่นตานี้' : 'ยังไม่มีเพื่อนในห้อง แตะไอคอนลิงก์ด้านบนแล้วส่งให้เพื่อน'}</div>`}
     </section>
     ${mineH(r, myLegs)}
     ${barH(r, legs, myLegs)}
-  </div>`;
+  </div>${popupH(r)}`;
+  animateCards();
+  setTimeout(engine, 0);
 }
+// สถานะที่เปลี่ยนตามเวลา (กองไพ่หาย, ป๊อปอัปโผล่) ต้อง render ใหม่เมื่อเปลี่ยน
+function animFlag(r) {
+  if (!r) return '';
+  const now = Date.now();
+  return [r.phase, deckH(r) ? 1 : 0, r.phase === 'playing' && now >= dealAnimEnd(r) ? 1 : 0].join(':');
+}
+// ทุกครึ่งวินาที: นับถอยหลัง, เปิดไพ่อัตโนมัติ, ให้บอทเล่น, ให้เครื่องเจ้ามือเดินเกม
+setInterval(() => {
+  if (status !== 'room' || !room) return;
+  const r = room, now = Date.now();
+  document.querySelectorAll('[data-cdv]').forEach(el => {
+    const k = el.dataset.cdv, left = k === 'cut' ? seenAt('cutstart' + r.round) + CUT_MS - now : openDeadline(r, k) - now;
+    el.textContent = Math.max(0, Math.ceil(left / 1000));
+    const ring = el.parentElement; if (ring) ring.style.setProperty('--p', Math.max(0, left / (k === 'cut' ? CUT_MS : OPEN_MS)));
+  });
+  document.querySelectorAll('[data-cd]').forEach(el => { const left = openDeadline(r, el.dataset.cd) - now; el.textContent = 'กำลังเปิดไพ่… ' + Math.max(0, Math.ceil(left / 1000)); });
+  // เจ้าของไม่กดทันเวลา: เครื่องของเจ้าของเปิดให้
+  const late = myCalls(r).filter(l => now > openDeadline(r, l));
+  if (late.length && !busy) upd({open: Object.fromEntries(late.map(l => [l, true]))});
+  if (animFlag(r) !== lastAnimFlag) render();
+  engine();
+  botStep();
+}, 500);
 
 /* ---------- boot ---------- */
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (status === 'lobby') render(); });
@@ -824,5 +1018,6 @@ render();
 })();
 }
 </script>
+
 </body>
 </html>
