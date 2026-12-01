@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ป๊อกเด้งออนไลน์</title>
+<meta name="theme-color" content="#0a4630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ป๊อกเด้ง">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game night with friends, warm and clear
+   IDEA a real green-felt card table seen from your own chair
+   PICTURE the table itself: dealer at the top, friends around, your hand large at the bottom
+   COLOUR felt green ground, ivory cards, chip red accent, cream type, wood rail
+   TYPE Kanit for numbers and titles + IBM Plex Sans Thai for text
+   LAYOUT phone: one column, table then your hand and actions; wide: table left, your hand sticky right */
+:root{color-scheme:dark;--felt:#11714a;--felt2:#0a4630;--deep:#062e1f;--rail:#4d2611;--ivory:#fbf7ec;--ink:#f6f1e2;--mut:#b7d3c2;--red:#d42a3a;--suit:#c4122f;--blk:#17191c;--line:rgba(255,255,255,.18);--cw:48px}
+html,body{height:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(130% 90% at 50% 20%,var(--felt),var(--felt2) 70%,var(--deep));background-attachment:fixed;color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+h1{font-size:clamp(34px,6vw,48px);margin:0 0 6px}
+h2{font-size:20px;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 32px}
+.muted{color:var(--mut)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar .grow{flex:1}
+.code{font:700 22px Kanit,sans-serif;letter-spacing:.08em;background:rgba(0,0,0,.28);border:1px dashed var(--line);padding:4px 12px;border-radius:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.24);color:var(--ink);font:600 16px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+.btn:hover{background:rgba(0,0,0,.36)}
+.btn:focus-visible,.chipb:focus-visible,input:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+.btn.pri{background:var(--ivory);color:var(--felt2);border:0}
+.btn.pri:hover{background:#fff}
+.btn.red{background:var(--red);border:0;color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input{font:16px "IBM Plex Sans Thai",sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid transparent;background:var(--ivory);color:var(--blk);width:100%}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.panel{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:20px;padding:20px}
+.lobby{display:grid;gap:24px;align-items:center;max-width:960px;margin:4vh auto 0}
+@media(min-width:760px){.lobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero{display:grid;place-items:center;min-height:260px;border:12px solid var(--rail);border-radius:999px;background:radial-gradient(circle at 50% 40%,#16865a,var(--felt2));box-shadow:inset 0 10px 40px rgba(0,0,0,.4)}
+.fan{display:flex;--cw:96px}
+.fan .card:first-child{transform:rotate(-9deg) translateX(14px)}
+.fan .card:last-child{transform:rotate(8deg) translateX(-14px)}
+.hero-l{font:700 22px Kanit,sans-serif;margin:8px 0 0}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.or{margin:18px 0 6px;color:var(--mut);font-size:14px}
+.room{display:grid;gap:16px}
+@media(min-width:900px){.room{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.mine{position:sticky;top:12px}}
+.table{border:12px solid var(--rail);border-radius:32px;padding:16px;background:radial-gradient(120% 100% at 50% 0%,#15875a,var(--felt2));box-shadow:inset 0 0 0 2px rgba(255,255,255,.07),inset 0 12px 40px rgba(0,0,0,.35),0 10px 0 #2d1508}
+.dzone{display:flex;justify-content:center}
+.dzone .seat{width:min(100%,360px)}
+.msg{text-align:center;margin:14px 0;font:500 18px Kanit,sans-serif;color:var(--ivory)}
+.msg small{display:block;font:400 14px "IBM Plex Sans Thai",sans-serif;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.empty{text-align:center;color:var(--mut);padding:12px;border:1px dashed var(--line);border-radius:14px}
+.seat{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.seat.away{opacity:.5}
+.seat.big{--cw:clamp(60px,18vw,84px);padding:14px}
+.dzone .seat{--cw:clamp(52px,13vw,66px)}
+.who{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.who b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tag{font-size:13px;padding:1px 8px;border-radius:999px;background:var(--ivory);color:var(--felt2);font-weight:600;white-space:nowrap}
+.tag.d{background:var(--red);color:#fff}
+.meta{font-size:14px;color:var(--mut)}
+.meta .num{color:var(--ink);font-size:15px;white-space:nowrap}
+.cards{display:flex;gap:6px;min-height:calc(var(--cw)*1.4);align-items:flex-end}
+.card{width:var(--cw);aspect-ratio:5/7;background:var(--ivory);border-radius:calc(var(--cw)*.12);color:var(--blk);position:relative;box-shadow:0 2px 0 rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.08);flex:none}
+.card.red{color:var(--suit)}
+.card .r{position:absolute;left:8%;top:4%;font:700 calc(var(--cw)*.3) Kanit,sans-serif;line-height:1}
+.card .s{position:absolute;left:9%;top:34%;font-size:calc(var(--cw)*.2);line-height:1}
+.card .b{position:absolute;right:10%;bottom:6%;font-size:calc(var(--cw)*.46);line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#b31d2c 0 4px,#d42a3a 4px 8px);border:3px solid var(--ivory)}
+.card.in{animation:deal .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes deal{from{transform:translate(0,-36px) rotate(-10deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card.in{animation:none}}
+.lab{font:500 16px Kanit,sans-serif;color:var(--ivory)}
+.st{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;font:700 15px Kanit,sans-serif;padding:1px 10px;border-radius:999px;white-space:nowrap}
+.pill.win{background:#e4f7ea;color:#0a4630}
+.pill.lose{background:var(--red);color:#fff}
+.pill.tie{background:rgba(255,255,255,.18)}
+.mine{display:grid;gap:12px}
+.acts{display:grid;gap:10px}
+.acts .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{width:56px;height:56px;border-radius:50%;border:4px dashed rgba(255,255,255,.85);background:var(--red);color:#fff;font:700 15px Kanit,sans-serif;cursor:pointer;box-shadow:0 3px 0 #7d0f19}
+.chipb.zero{background:rgba(0,0,0,.3);font-size:13px}
+.chipb.on{outline:3px solid var(--ivory);outline-offset:3px}
+.note{font-size:14px;color:var(--mut);margin:0}
+.warn{background:rgba(212,42,58,.25);border:1px solid var(--red);border-radius:12px;padding:10px 12px;font-size:14px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ivory);color:var(--blk);padding:10px 16px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.sheet[hidden]{display:none}
+.sheet .panel{background:var(--felt2);max-width:560px;max-height:90vh;overflow:auto}
+.sheet ul{padding-left:20px;margin:8px 0}
+.sheet li{margin:4px 0}
+.sheet h2{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap"><main id="app"><p class="muted">กำลังเตรียมโต๊ะ…</p></main></div>
+
+<div id="rules" class="sheet" hidden>
+  <div class="panel" role="dialog" aria-labelledby="rt">
+    <h1 id="rt">กติกาที่ใช้</h1>
+    <p class="muted">A = 1, ไพ่ 2–9 ตามหน้าไพ่, 10 J Q K = 0 รวมแต้มแล้วดูหลักหน่วย สูงสุด 9</p>
+    <h2>ลำดับมือ (ใหญ่ไปเล็ก)</h2>
+    <ul>
+      <li>ป๊อก 9 แล้วป๊อก 8 (8–9 แต้มจาก 2 ใบแรก ห้ามจั่ว)</li>
+      <li>ตอง เลขเดียวกัน 3 ใบ: 5 เด้ง</li>
+      <li>สเตรทฟลัช เรียงและดอกเดียวกัน: 5 เด้ง</li>
+      <li>เรียง เช่น 4-5-6 (นับ A-2-3 และ Q-K-A): 3 เด้ง</li>
+      <li>เซียน J Q K ผสมกัน 3 ใบ: 3 เด้ง</li>
+      <li>แต้มธรรมดา เทียบแต้ม เท่ากันเสมอ</li>
+    </ul>
+    <h2>เด้ง</h2>
+    <ul>
+      <li>2 ใบ ดอกเดียวกันหรือเลขเดียวกัน: 2 เด้ง</li>
+      <li>3 ใบ ดอกเดียวกัน: 3 เด้ง</li>
+      <li>ฝ่ายชนะได้เงินเดิมพันคูณเด้งของมือตัวเอง</li>
+    </ul>
+    <h2>ลำดับการเล่น</h2>
+    <ul>
+      <li>ผู้เล่นวางเดิมพัน แล้วเจ้ามือกดแจกไพ่ คนละ 2 ใบ</li>
+      <li>เจ้ามือป๊อก: เปิดไพ่และสรุปผลทันที</li>
+      <li>ผู้เล่นเลือกจั่วหรือไม่จั่ว จากนั้นเจ้ามือตัดสินใจเป็นคนสุดท้ายและเปิดไพ่</li>
+      <li>เปลี่ยนเจ้ามือได้ช่วงวางเดิมพัน ชิปหมดกดเติมได้ (นับจำนวนครั้งที่เติมไว้)</li>
+    </ul>
+    <p class="muted">ใช้ชิปสมมติเท่านั้น ไม่เกี่ยวกับเงินจริง</p>
+    <button class="btn pri" id="rclose">ปิด</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+/* ===== ตั้งค่า Firebase: วางค่าจาก Firebase Console ตรงนี้ (ดูวิธีใน README.md) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCG8Fs463fPk34r4YuIsfQSar6y2-1vaWY",
+  authDomain: "pokdeng-47a47.firebaseapp.com",
+  projectId: "pokdeng-47a47",
+  appId: "1:996420836727:web:4b3e47b05c2e349fbed572"
+};
+/* ============================================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc as fdoc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Number(n) || 0).toLocaleString('th-TH');
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let fs = null, installEvt = null, bootErr = '';
+const wrap = s => ({exists: s.exists(), data: () => s.data(), metadata: s.metadata});
+const db = {doc: p => {
+  const [c, id] = p.split('/'), ref = fdoc(fs, c, id);
+  return {
+    get: async () => wrap(await getDoc(ref)),
+    set: d => setDoc(ref, d),
+    update: d => setDoc(ref, d, {merge: true}),
+    onSnapshot: (n, e) => onSnapshot(ref, {includeMetadataChanges: true}, s => n(wrap(s)), e),
+  };
+}};
+
+const START = 1000, MAXP = 8, BETS = [10, 20, 50, 100, 200, 500];
+const SYM = {S:'♠', H:'♥', D:'♦', C:'♣'};
+const CARD_RE = /^(A|[2-9]|10|J|Q|K)[SHDC]$/;
+
+let me = null, status = 'connecting';
+let code = null, room = null, unsub = null, busy = false, note = '', force = false, lastKey = '', loadTimer = null;
+let nick = store.get('pd-nick') || '';
+
+/* ---------- rules engine ---------- */
+const rk = c => c.slice(0, -1), su = c => c.slice(-1);
+const pt = c => { const r = rk(c); return r === 'A' ? 1 : ['10','J','Q','K'].includes(r) ? 0 : +r; };
+const rv = r => r === 'A' ? 1 : r === 'J' ? 11 : r === 'Q' ? 12 : r === 'K' ? 13 : +r;
+function evalHand(cs) {
+  const pts = cs.reduce((a, c) => a + pt(c), 0) % 10;
+  const suits = cs.map(su), ranks = cs.map(rk);
+  const sameSuit = suits.every(s => s === suits[0]), sameRank = ranks.every(r => r === ranks[0]);
+  if (cs.length === 2) {
+    const deng = (sameSuit || sameRank) ? 2 : 1;
+    if (pts >= 8) return {cat: pts === 9 ? 7 : 6, pts, deng, pok: true, name: 'ป๊อก ' + pts};
+    return {cat: 0, pts, deng, name: pts + ' แต้ม'};
+  }
+  const v = ranks.map(rv).sort((a, b) => a - b);
+  const straight = (v[1] === v[0] + 1 && v[2] === v[1] + 1) || (v[0] === 1 && v[1] === 12 && v[2] === 13);
+  if (sameRank) return {cat: 5, pts, deng: 5, name: 'ตอง'};
+  if (straight && sameSuit) return {cat: 4, pts, deng: 5, name: 'สเตรทฟลัช'};
+  if (straight) return {cat: 3, pts, deng: 3, name: 'เรียง'};
+  if (ranks.every(r => r === 'J' || r === 'Q' || r === 'K')) return {cat: 2, pts, deng: 3, name: 'เซียน'};
+  return {cat: 0, pts, deng: sameSuit ? 3 : 1, name: pts + ' แต้ม'};
+}
+const label = h => h.name + (h.deng > 1 ? ' · ' + h.deng + ' เด้ง' : '');
+const cmp = (a, b) => a.cat !== b.cat ? (a.cat > b.cat ? 1 : -1) : a.cat === 0 ? Math.sign(a.pts - b.pts) : 0;
+const valid = a => (Array.isArray(a) ? a : []).filter(c => typeof c === 'string' && CARD_RE.test(c)).slice(0, 3);
+const cardsOf = h => valid(h && h.cards).slice(0, h && h.drew ? 3 : 2);
+function deck() {
+  const d = [];
+  for (const s of 'SHDC') for (const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']) d.push(r + s);
+  const rnd = new Uint32Array(d.length); crypto.getRandomValues(rnd);
+  for (let i = d.length - 1; i > 0; i--) { const j = rnd[i] % (i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function settle(r, hands, ids) {
+  const d = r.dealer, dc = cardsOf(hands[d]), dh = evalHand(dc);
+  const results = {}, players = {}; let dsum = 0;
+  ids.filter(id => id !== d).forEach(id => {
+    const pc = cardsOf(hands[id]), ph = evalHand(pc), bet = +(r.bets && r.bets[id]) || 0, c = cmp(ph, dh);
+    const delta = c > 0 ? bet * ph.deng : c < 0 ? -bet * dh.deng : 0;
+    results[id] = {delta, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph)};
+    players[id] = {chips: (+(r.players[id] && r.players[id].chips) || 0) + delta};
+    dsum -= delta;
+  });
+  results[d] = {delta: dsum, out: dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie', cards: dc, label: label(dh)};
+  players[d] = {chips: (+(r.players[d] && r.players[d].chips) || 0) + dsum};
+  return {results, players};
+}
+
+/* ---------- data ---------- */
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const errText = e => e && e.code === 'permission-denied' ? 'ฐานข้อมูลไม่อนุญาตให้บันทึก ตรวจกฎ Firestore ตาม README' : e && e.code === 'resource-exhausted' ? 'โควตาฟรีของ Firebase วันนี้เต็มแล้ว' : 'เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง';
+async function upd(patch) {
+  if (busy || !code) return;
+  busy = true; render();
+  try { await db.doc('rooms/' + code).update(patch); } catch (e) { toast(errText(e)); }
+  busy = false; render();
+}
+const genCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(4); crypto.getRandomValues(r); return [...r].map(x => a[x % a.length]).join(''); };
+function readNick() { const v = ($('#nick') && $('#nick').value || '').trim().slice(0, 16); if (!v) { toast('ใส่ชื่อก่อนนะ'); $('#nick') && $('#nick').focus(); return null; } nick = v; store.set('pd-nick', v); return v; }
+async function createRoom() {
+  if (!readNick() || busy) return;
+  busy = true;
+  try {
+    let c, ref;
+    for (let i = 0; i < 5; i++) { c = genCode(); ref = db.doc('rooms/' + c); if (!(await ref.get()).exists) break; }
+    await ref.set({code: c, created: Date.now(), dealer: me, phase: 'betting', round: 1, inRound: [], bets: {}, hands: {}, results: {},
+      players: {[me]: {name: nick, chips: START, joined: Date.now(), active: true, refills: 0}}});
+    enter(c);
+  } catch (e) { toast(errText(e)); }
+  busy = false;
+}
+async function joinRoom(c, silent) {
+  c = String(c || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{4}$/.test(c)) { if (!silent) toast('รหัสห้องมี 4 ตัว'); return; }
+  if (!silent && !readNick()) return;
+  try {
+    const ref = db.doc('rooms/' + c), s = await ref.get();
+    if (!s.exists) { if (!silent) toast('ไม่พบห้อง ' + c); store.set('pd-room', ''); return; }
+    const d = s.data(), mine = d.players && d.players[me];
+    const n = Object.values(d.players || {}).filter(p => p && p.active).length;
+    if (!mine && n >= MAXP) { toast('ห้องเต็มแล้ว (' + MAXP + ' คน)'); return; }
+    await ref.update({players: {[me]: mine ? {name: nick, active: true} : {name: nick, chips: START, joined: Date.now(), active: true, refills: 0}}});
+    enter(c);
+  } catch (e) { if (!silent) toast(errText(e)); }
+}
+function enter(c) {
+  code = c; store.set('pd-room', c); room = null; status = 'room'; note = '';
+  try { history.replaceState(null, '', '#' + c); } catch (e) {}
+  if (unsub) unsub();
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => { note = 'ยังโหลดข้อมูลห้องไม่ได้ ตรวจสอบอินเทอร์เน็ต'; render(); }, 10000);
+  unsub = db.doc('rooms/' + c).onSnapshot(s => {
+    if (!s.metadata.fromCache) { clearTimeout(loadTimer); note = ''; }
+    if (!s.exists) { if (!s.metadata.fromCache) { toast('ห้องนี้ไม่มีแล้ว'); toLobby(); } return; }
+    room = s.data(); render();
+  }, e => { clearTimeout(loadTimer); note = 'การเชื่อมต่อห้องหลุด รีเฟรชหน้าเพื่อเข้าใหม่'; render(); });
+  render();
+}
+function toLobby() { if (unsub) unsub(); unsub = null; code = null; room = null; store.set('pd-room', ''); status = 'lobby';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  render(); }
+
+/* ---------- actions ---------- */
+const active = r => Object.entries(r.players || {}).filter(([, p]) => p && p.active).sort((a, b) => (a[1].joined || 0) - (b[1].joined || 0)).map(([id]) => id);
+const pname = id => (room && room.players && room.players[id] && room.players[id].name) || 'ผู้เล่น';
+function deal() {
+  const r = room;
+  if (r.dealer !== me || r.phase !== 'betting') return;
+  const ps = active(r).filter(id => id !== r.dealer && (+(r.bets && r.bets[id]) || 0) > 0);
+  if (!ps.length) return toast('ยังไม่มีใครลงเดิมพัน');
+  const ids = [...ps, r.dealer], d = deck(), hands = {};
+  ids.forEach(id => { const cards = d.splice(0, 3); hands[id] = {cards, drew: false, done: !!evalHand(cards.slice(0, 2)).pok}; });
+  const patch = {phase: 'playing', inRound: ids, hands};
+  if (hands[r.dealer].done) Object.assign(patch, settle(r, hands, ids), {phase: 'result'});
+  force = false;
+  upd(patch);
+}
+function dealerAct(drawIt) {
+  const r = room;
+  if (r.dealer !== me || r.phase !== 'playing') return;
+  const hands = Object.assign({}, r.hands, {[me]: Object.assign({}, r.hands[me], {drew: drawIt, done: true})});
+  upd(Object.assign({hands: {[me]: {drew: drawIt, done: true}}, phase: 'result'}, settle(r, hands, r.inRound || [])));
+}
+const acts = {
+  bet: v => room.phase === 'betting' && room.dealer !== me && upd({bets: {[me]: +v}}),
+  deal,
+  draw: () => upd({hands: {[me]: {drew: true, done: true}}}),
+  stand: () => upd({hands: {[me]: {drew: false, done: true}}}),
+  ddraw: () => dealerAct(true),
+  dstand: () => dealerAct(false),
+  force: () => { force = true; render(); },
+  next: () => room.dealer === me && room.phase === 'result' && upd({phase: 'betting', round: (+room.round || 1) + 1}),
+  claim: () => upd(room.phase === 'betting' ? {dealer: me} : {dealer: me, phase: 'betting'}),
+  refill: () => { const p = room.players[me] || {}; upd({players: {[me]: {chips: (+p.chips || 0) + START, refills: (+p.refills || 0) + 1}}}); },
+  leave: async () => { const c = code; try { await db.doc('rooms/' + c).update({players: {[me]: {active: false}}}); } catch (e) {} toLobby(); },
+  copy: async () => {
+    const link = location.origin + location.pathname + '#' + code;
+    try { await navigator.clipboard.writeText(link); toast('คัดลอกลิงก์ห้องแล้ว ส่งให้เพื่อนได้เลย'); } catch (e) { toast('ลิงก์ห้อง: ' + link); }
+  },
+  install: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); },
+  rules: () => { $('#rules').hidden = false; $('#rclose').focus(); },
+  create: createRoom,
+  join: () => joinRoom($('#code').value),
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b && !b.disabled && acts[b.dataset.a]) acts[b.dataset.a](b.dataset.v);
+});
+document.addEventListener('submit', e => { e.preventDefault(); const c = $('#code') && $('#code').value.trim(); c ? joinRoom(c) : createRoom(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rules').hidden = true; if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); acts.join(); } });
+$('#rclose').onclick = () => { $('#rules').hidden = true; };
+$('#rules').onclick = e => { if (e.target.id === 'rules') e.target.hidden = true; };
+
+/* ---------- view ---------- */
+let fresh = false;
+const cardH = (c, i) => `<div class="card ${'HD'.includes(su(c)) ? 'red' : ''} ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="${esc(c)}"><span class="r">${esc(rk(c))}</span><span class="s">${SYM[su(c)]}</span><span class="b">${SYM[su(c)]}</span></div>`;
+const backH = i => `<div class="card back ${fresh ? 'in' : ''}" style="--i:${i}" aria-label="ไพ่คว่ำ"></div>`;
+function seatH(id, big) {
+  const r = room, p = r.players[id] || {}, isD = id === r.dealer, inR = (r.inRound || []).includes(id);
+  const bet = +(r.bets && r.bets[id]) || 0;
+  let cards = '', lab = '', st = '', res = '';
+  if (r.phase === 'result' && inR && r.results && r.results[id]) {
+    const R = r.results[id], cs = valid(R.cards), d = +R.delta || 0;
+    cards = cs.map(cardH).join(''); lab = esc(R.label);
+    res = `<span class="pill ${d > 0 ? 'win' : d < 0 ? 'lose' : 'tie'}">${d > 0 ? '+' : ''}${fmt(d)}</span>`;
+  } else if (r.phase === 'playing' && inR && r.hands && r.hands[id]) {
+    const h = r.hands[id], cs = cardsOf(h), two = cs.length >= 2 ? evalHand(cs.slice(0, 2)) : {};
+    const show = id === me || two.pok;
+    cards = cs.map((c, i) => show ? cardH(c, i) : backH(i)).join('');
+    if (show && cs.length >= 2) lab = esc(label(evalHand(cs)));
+    st = isD ? (id === me ? '' : 'รอเปิดไพ่') : two.pok ? 'ป๊อก! เปิดไพ่แล้ว' : h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…';
+  } else if (r.phase !== 'betting' && !inR) st = 'ไม่ได้ลงตานี้';
+  else if (r.phase === 'betting') st = isD ? 'เจ้ามือ' : bet ? 'พร้อมเล่น' : 'ยังไม่วางเดิมพัน';
+  return `<div class="seat ${big ? 'big' : ''} ${p.active ? '' : 'away'}">
+    <div class="who"><b>${esc(p.name || 'ผู้เล่น')}</b>${isD ? '<span class="tag d">เจ้ามือ</span>' : ''}${id === me ? '<span class="tag">คุณ</span>' : ''}${p.active ? '' : '<span class="st">ออกไปแล้ว</span>'}</div>
+    <div class="meta">ชิป <span class="num">${fmt(p.chips)}</span>${!isD && bet ? ` · เดิมพัน <span class="num">${fmt(bet)}</span>` : ''}${p.refills ? ` · เติม ${fmt(p.refills)} ครั้ง` : ''}</div>
+    ${cards ? `<div class="cards">${cards}</div>` : ''}
+    ${lab || res ? `<div class="who"><span class="lab">${lab}</span>${res}</div>` : ''}
+    ${st ? `<div class="st">${esc(st)}</div>` : ''}
+  </div>`;
+}
+function actionsH() {
+  const r = room, isD = r.dealer === me, inR = (r.inRound || []).includes(me), p = r.players[me] || {};
+  const dAway = !(r.players[r.dealer] && r.players[r.dealer].active);
+  const dis = busy ? 'disabled' : '';
+  let h = '';
+  if (dAway && !isD) h += `<div class="warn">เจ้ามือออกจากโต๊ะไปแล้ว มีคนต้องรับเป็นเจ้ามือแทน<br><button class="btn sm" data-a="claim" ${dis}>รับเป็นเจ้ามือ</button></div>`;
+  if (r.phase === 'betting') {
+    if (isD) {
+      const n = active(r).filter(id => id !== me && (+(r.bets && r.bets[id]) || 0) > 0).length;
+      h += `<p class="note">ผู้เล่นที่ลงเดิมพันแล้ว ${n} คน คนที่ยังไม่ลงจะไม่ได้เล่นตานี้</p><button class="btn pri" data-a="deal" ${dis || (n ? '' : 'disabled')}>แจกไพ่</button>`;
+    } else {
+      const bet = +(r.bets && r.bets[me]) || 0;
+      h += `<h2>วางเดิมพันตานี้</h2><div class="chips">${BETS.map(v => `<button class="chipb ${bet === v ? 'on' : ''}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${bet === v}">${v}</button>`).join('')}<button class="chipb zero ${bet ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>
+        <p class="note">${bet ? 'ลงไว้ ' + fmt(bet) + ' ชิป รอเจ้ามือแจกไพ่' : 'เลือกชิปเพื่อร่วมตานี้'}</p>`;
+      h += `<div class="links">${(+p.chips || 0) < 100 ? `<button class="btn sm" data-a="refill" ${dis}>เติมชิป +${fmt(START)}</button>` : ''}${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+    }
+  } else if (r.phase === 'playing') {
+    if (isD) {
+      const wait = (r.inRound || []).filter(id => id !== me && !(r.hands[id] && r.hands[id].done));
+      const ok = !wait.length || force;
+      h += wait.length ? `<p class="note">รอผู้เล่นตัดสินใจ: ${wait.map(id => esc(pname(id))).join(', ')}</p>` : `<p class="note">ทุกคนตัดสินใจแล้ว ถึงตาเจ้ามือ</p>`;
+      h += `<div class="two"><button class="btn pri" data-a="ddraw" ${dis || (ok ? '' : 'disabled')}>จั่ว แล้วเปิดไพ่</button><button class="btn" data-a="dstand" ${dis || (ok ? '' : 'disabled')}>ไม่จั่ว เปิดไพ่</button></div>`;
+      if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (คนที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
+    } else if (!inR) h += `<p class="note">ตานี้คุณไม่ได้ลง รอตาถัดไป</p>`;
+    else {
+      const hd = r.hands[me] || {};
+      if (!hd.done) h += `<h2>จะจั่วใบที่ 3 ไหม</h2><div class="two"><button class="btn pri" data-a="draw" ${dis}>จั่ว</button><button class="btn" data-a="stand" ${dis}>ไม่จั่ว</button></div>`;
+      else h += `<p class="note">${evalHand(cardsOf(hd).slice(0, 2)).pok && !hd.drew ? 'คุณได้ป๊อก! ' : ''}รอเจ้ามือเปิดไพ่</p>`;
+    }
+  } else {
+    const R = r.results && r.results[me];
+    if (R && inR) { const d = +R.delta || 0; h += `<h2>${d > 0 ? 'ตานี้ได้ ' + fmt(d) + ' ชิป' : d < 0 ? 'ตานี้เสีย ' + fmt(-d) + ' ชิป' : 'ตานี้เสมอ'}</h2>`; }
+    h += isD ? `<button class="btn pri" data-a="next" ${dis}>เริ่มตาต่อไป</button>` : `<p class="note">รอเจ้ามือเริ่มตาต่อไป</p>`;
+  }
+  return `<div class="acts">${h}</div>`;
+}
+function phaseMsg(r) {
+  const n = fmt(r.round || 1);
+  if (r.phase === 'betting') return `ตาที่ ${n} · วางเดิมพัน<small>เจ้ามือแจกเมื่อทุกคนพร้อม</small>`;
+  if (r.phase === 'playing') return `ตาที่ ${n} · จั่วหรือไม่จั่ว<small>ไพ่ป๊อกจะเปิดให้ทุกคนเห็นทันที</small>`;
+  return `สรุปผลตาที่ ${n}`;
+}
+function render() {
+  if (status === 'connecting') { app.innerHTML = '<p class="muted">กำลังเตรียมโต๊ะ…</p>'; return; }
+  if (status === 'nodb') {
+    app.innerHTML = `<div class="panel" style="max-width:560px;margin:8vh auto"><h1>ป๊อกเด้ง</h1><p>เชื่อมต่อเซิร์ฟเวอร์เกมไม่ได้</p><p class="muted">${esc(bootErr || 'ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า')}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`;
+    return;
+  }
+  if (status === 'lobby') {
+    app.innerHTML = `<section class="lobby">
+      <div class="hero"><div><div class="fan">${['4H','5H'].map((c, i) => cardH(c, i)).join('')}</div><p class="hero-l" style="text-align:center">ป๊อก 9 · 2 เด้ง</p></div></div>
+      <form class="panel" id="f">
+        <h1>ป๊อกเด้ง</h1>
+        <p class="muted">ตั้งโต๊ะเล่นกับเพื่อน ทุกคนเห็นไพ่ของตัวเองในเครื่องตัวเอง ใช้ชิปสมมติ เริ่มคนละ ${fmt(START)}</p>
+        <label for="nick">ชื่อที่โชว์บนโต๊ะ</label>
+        <input id="nick" maxlength="16" value="${esc(nick)}" autocomplete="nickname">
+        <button class="btn pri" style="width:100%;margin-top:14px" type="submit">สร้างห้องใหม่</button>
+        <div class="or">หรือเข้าห้องของเพื่อน</div>
+        <div class="row"><input id="code" maxlength="4" placeholder="รหัส 4 ตัว" value="${esc(hashCode())}" autocapitalize="characters" autocomplete="off" aria-label="รหัสห้อง"><button class="btn ${hashCode() ? 'pri' : ''}" type="button" data-a="join">เข้าห้อง</button></div>
+        <div class="links" style="margin-top:14px"><button class="btn sm" type="button" data-a="rules">ดูกติกา</button>${installEvt ? '<button class="btn sm" type="button" data-a="install">ติดตั้งเป็นแอป</button>' : ''}</div>
+        <p class="note" style="margin-top:10px">ใช้บนไอโฟน: กดปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" จะได้ไอคอนเหมือนแอป</p>
+      </form></section>`;
+    return;
+  }
+  if (!room) { app.innerHTML = `<p class="muted">กำลังเข้าห้อง ${esc(code)}…</p>${note ? `<p class="warn">${esc(note)}</p><button class="btn" data-a="leave">กลับหน้าแรก</button>` : ''}`; return; }
+  const r = room;
+  r.players = r.players || {};
+  const key = r.round + ':' + r.phase;
+  fresh = key !== lastKey && r.phase !== 'betting';
+  lastKey = key;
+  const others = Object.keys(r.players).filter(id => id !== me && id !== r.dealer && (r.players[id].active || (r.inRound || []).includes(id)))
+    .sort((a, b) => (r.players[a].joined || 0) - (r.players[b].joined || 0));
+  const mineSeat = r.dealer === me ? '' : seatH(me, true);
+  app.innerHTML = `
+    <div class="bar"><h2 class="grow">ป๊อกเด้ง</h2><span class="muted">ห้อง</span><span class="code">${esc(code)}</span>
+      <button class="btn sm" data-a="copy">คัดลอกลิงก์ชวนเพื่อน</button><button class="btn sm" data-a="rules">กติกา</button><button class="btn sm" data-a="leave">ออก</button></div>
+    ${note ? `<p class="warn">${esc(note)}</p>` : ''}
+    <div class="room">
+      <section class="table" aria-label="โต๊ะ">
+        <div class="dzone">${r.players[r.dealer] ? seatH(r.dealer, false) : '<div class="empty">ยังไม่มีเจ้ามือ</div>'}</div>
+        <div class="msg">${phaseMsg(r)}</div>
+        ${others.length ? `<div class="grid">${others.map(id => seatH(id, false)).join('')}</div>` : '<div class="empty">ยังไม่มีเพื่อนในห้อง ส่งลิงก์หน้านี้พร้อมรหัสห้องให้เพื่อน</div>'}
+      </section>
+      <section class="mine">${mineSeat}<div class="panel">${actionsH()}</div></section>
+    </div>`;
+}
+
+/* ---------- boot ---------- */
+function hashCode() { const h = location.hash.slice(1).toUpperCase(); return /^[A-Z0-9]{4}$/.test(h) ? h : ''; }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (status === 'lobby') render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+(() => {
+  const fail = m => { bootErr = m; status = 'nodb'; render(); };
+  if (/ใส่ค่า/.test(firebaseConfig.apiKey)) return fail('ยังไม่ได้ใส่ค่า Firebase ในไฟล์ index.html ทำตามขั้นตอนใน README.md ก่อน');
+  let auth;
+  try { const fb = initializeApp(firebaseConfig); fs = getFirestore(fb); auth = getAuth(fb); } catch (e) { return fail('ค่า Firebase ไม่ถูกต้อง: ' + e.message); }
+  const t = setTimeout(() => { if (status === 'connecting') fail('เข้าสู่ระบบไม่สำเร็จ ตรวจว่าเปิด Anonymous sign-in ใน Firebase แล้ว'); }, 12000);
+  onAuthStateChanged(auth, u => {
+    if (!u || me) return;
+    clearTimeout(t); me = u.uid; status = 'lobby'; render();
+    const saved = hashCode() || store.get('pd-room');
+    if (saved && nick) joinRoom(saved, true);
+  });
+  signInAnonymously(auth).catch(e => { clearTimeout(t); fail(e.code === 'auth/operation-not-allowed' ? 'ยังไม่ได้เปิด Anonymous sign-in ใน Firebase (ดู README ขั้นที่ 3)' : 'เข้าสู่ระบบไม่สำเร็จ: ' + (e.code || e.message)); });
+})();
+}
+</script>
+</body>
+</html>
