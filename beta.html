@@ -375,7 +375,7 @@ const dealAnimEnd = r => seenAt('deal' + r.round) + (2 * ((r.inRound || []).leng
 const openDeadline = (r, id) => Math.max(seenAt('call' + r.round + id), dealAnimEnd(r)) + OPEN_MS;
 
 /* ---------- storage ---------- */
-function merge(t, p) { for (const k in p) { if (isObj(p[k]) && isObj(t[k])) merge(t[k], p[k]); else t[k] = isObj(p[k]) ? merge({}, p[k]) : Array.isArray(p[k]) ? p[k].slice() : p[k]; } return t; }
+function merge(t, p) { for (const k in p) { if (isObj(p[k]) && isObj(t[k]) && Object.keys(p[k]).length) merge(t[k], p[k]); else t[k] = isObj(p[k]) ? merge({}, p[k]) : Array.isArray(p[k]) ? p[k].slice() : p[k]; } return t; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 const errText = e => e && e.code === 'permission-denied' ? 'ฐานข้อมูลไม่อนุญาตให้บันทึก' : e && e.code === 'resource-exhausted' ? 'โควตาฟรีของ Firebase วันนี้เต็มแล้ว' : 'เชื่อมต่อไม่สำเร็จ ลองอีกครั้ง';
 const ref = c => fdoc(fs, 'rooms', c);
@@ -554,7 +554,9 @@ async function engine() {
         results[l] = settleLeg(r, l, chk ? first2(D) : cardsOf(D), chk ? true : legDrew(r, l), acc);
         if (meta(r, l).buoy) hands[l] = {drew: chk ? true : legDrew(r, l), done: true};
       });
-      return void await upd({results, hands, players: chipsPatch(r, acc)});
+      const patch = {results, players: chipsPatch(r, acc)};
+      if (Object.keys(hands).length) patch.hands = hands; // Firestore: ส่ง {} ว่างตอน merge จะล้างทั้งฟิลด์
+      return void await upd(patch);
     }
     if (D.done && open.D && ids.every(l => res[l])) {
       let dsum = 0; ids.forEach(l => { dsum -= +res[l].delta || 0; });
@@ -838,7 +840,7 @@ function barH(r, legs, myLegs) {
     const c = r.cut || {};
     h += c.by ? waitH((c.by === 'auto' ? 'ระบบ' : pname(c.by)) + ' ตัดไพ่แล้ว กำลังแจก…') : isD ? waitH('รอผู้เล่นตัดไพ่') : `<button class="btn pri wide" data-a="cut">ตัดไพ่</button>`;
   } else if (r.phase === 'playing') {
-    const ids = r.inRound || [], D = r.hands.D;
+    const ids = r.inRound || [], D = r.hands.D || {};
     const wait = ids.filter(l => !legDone(r, l));
     if (isD) {
       if (D.done) h += waitH('เรียกเปิดไพ่แล้ว รอทุกคนเปิด');
