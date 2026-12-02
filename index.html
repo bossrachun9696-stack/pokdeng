@@ -351,6 +351,7 @@ const CHIPCOL = ['#2f6fd6', '#1f9d6a', '#c8283c', '#1b1e23', '#7c4dbd', '#c9952b
 const PHRASES = ['ป๊อก!', 'เด้งมาเลย', 'เจ้ามือแจกดี ๆ', 'ใจเย็นนน', 'ตานี้ของเรา', 'แตกแล้ววว', 'ขอบคุณครับ', 'สู้ ๆ'];
 const BOTLINES = ['รอบนี้ของเรา', 'ใจเย็นนน', 'เจ้ามือแจกดี ๆ', 'เด้งมาเลย', 'แตกแล้ววว', 'ขอบคุณครับ', 'หนาวเลย', 'ไหวอยู่'];
 const bi = r => +(r && r.buyin) || START;
+const HOUSE_DRAW = 4; // ขาบ๊วยไม่มีคนซื้อ: แต้ม 4 ลงไปเจ้ามือจั่วให้
 const DECIDE_MS = 15000, DEALER_MS = 30000, STALE_MS = 30000, HB_MS = 10000, AUTONEXT_MS = 12000;
 const ITEMS = [['flower', '🌹', 'ดอกไม้'], ['kiss', '💋', 'จุ๊บ'], ['tomato', '🍅', 'มะเขือเทศ'], ['egg', '🥚', 'ไข่'], ['shoe', '👟', 'รองเท้า'], ['poop', '💩', 'อุนจิ']];
 const parseMoney = v => { const n = Math.round(+String(v || '').replace(/[^0-9]/g, '') / 10) * 10; return Math.max(100, Math.min(10000000, n || 0)); };
@@ -758,8 +759,9 @@ function startDeal(by) {
 async function doDeal(cutAt) {
   const r = room;
   if (r.phase !== 'cutting') return;
-  const L = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).slice(0, MAXLEGS - 1);
-  if (!L.length) return upd({phase: 'betting'});
+  // ขาบ๊วยที่ไม่มีคนซื้อก็แจกด้วย (เปิดหน้าไพ่ เจ้ามือจั่วให้ตามเกณฑ์ ไม่มีเงินได้เสีย)
+  const L = legList(r).filter(l => l.buoy || (+(r.bets || {})[l.id] || 0) > 0).slice(0, MAXLEGS - 1);
+  if (!L.some(l => l.buoy ? buoySum(r, l.id) > 0 : true)) return upd({phase: 'betting'});
   const d = deck(cutAt), hands = {}, legMeta = {}, roundBets = {}, roundBuoy = {}, call = {};
   // แจกทีละใบวนรอบโต๊ะ 2 รอบ แล้วไพ่ใบที่ 3 ของแต่ละขาเป็นใบถัดไปในกอง
   const seats = [...L.map(l => l.id), 'D'], cards = Object.fromEntries(seats.map(s => [s, []]));
@@ -767,11 +769,13 @@ async function doDeal(cutAt) {
   seats.forEach(s => cards[s].push(d.shift()));
   // ต้องเป็น true/false เสมอ: ถ้าเป็น undefined Firestore จะปฏิเสธการเขียน แล้วระบบสับไพ่ใหม่ซ้ำจนเจ้ามือได้ป๊อก (บั๊กเก่า)
   const dPok = !!evalHand(cards.D.slice(0, 2)).pok;
+  const open = {};
   L.forEach(l => {
-    const pok = !!evalHand(cards[l.id].slice(0, 2)).pok;
-    hands[l.id] = {cards: cards[l.id], drew: false, done: pok || dPok, shown: -1};
-    const bs = l.buoy ? backers(r, l.id) : [];
-    legMeta[l.id] = Object.assign({owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)}, l.buoy ? {opener: bs[rnd(0, bs.length - 1)][0]} : {});
+    const e2 = evalHand(cards[l.id].slice(0, 2)), pok = !!e2.pok;
+    const bs = l.buoy ? backers(r, l.id) : [], idle = l.buoy && !bs.length;
+    hands[l.id] = {cards: cards[l.id], drew: idle ? !pok && !dPok && e2.pts <= HOUSE_DRAW : false, done: pok || dPok || idle, shown: -1};
+    if (idle) open[l.id] = true;
+    legMeta[l.id] = Object.assign({owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)}, l.buoy ? {opener: idle ? r.dealer : bs[rnd(0, bs.length - 1)][0]} : {}, idle ? {idle: true} : {});
     if (l.buoy) roundBuoy[l.id] = Object.fromEntries(bs.map(([p, a]) => [p, +a])); else roundBets[l.id] = +r.bets[l.id];
     if (pok || dPok) call[l.id] = 1;
   });
@@ -779,11 +783,11 @@ async function doDeal(cutAt) {
   if (dPok) call.D = 1;
   sel = null; force = false;
   const rd = r.round;
-  await txUpd(d => d.phase === 'cutting' && +d.round === +rd && !(d.dealt === rd), {phase: 'playing', dealt: rd, inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}, open: {}, call, checked: {}}, true);
+  await txUpd(d => d.phase === 'cutting' && +d.round === +rd && !(d.dealt === rd), {phase: 'playing', dealt: rd, inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}, open, call, checked: {}}, true);
 }
 function checkLeg(id, by) {
   const r = room;
-  if (r.dealer !== by || r.phase !== 'playing' || (r.checked || {})[id] || (r.results || {})[id] || r.hands.D.done || !legDone(r, id) || !legDrew(r, id)) return;
+  if (r.dealer !== by || r.phase !== 'playing' || meta(r, id).idle || (r.checked || {})[id] || (r.results || {})[id] || r.hands.D.done || !legDone(r, id) || !legDrew(r, id)) return;
   upd({checked: {[id]: true}, call: {[id]: 1}});
 }
 function dealerFinal(drawIt, by) {
@@ -1068,8 +1072,8 @@ function tileH(r, L, idx, total) {
   const s = legStatus(r, L.id), name = legName(r, L);
   const amt = L.buoy ? buoySum(r, L.id) : +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
   const p = L.buoy ? null : (r.players[L.owner] || {});
-  const metaTxt = L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
-  const canCheck = r.dealer === me && r.phase === 'playing' && !(r.checked || {})[L.id] && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
+  const metaTxt = L.buoy && meta(r, L.id).idle && r.phase !== 'betting' ? 'ไม่มีคนซื้อ · เจ้ามือจั่วให้' : L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
+  const canCheck = !L.idle && !meta(r, L.id).idle && r.dealer === me && r.phase === 'playing' && !(r.checked || {})[L.id] && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
   const tap = L.buoy && (r.phase === 'betting' || +(((r.roundBuoy || {})[L.id] || {})[me] || 0) > 0);
   const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', turnLeg(r) === L.id ? 'turn' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
   const move = L.buoy && r.phase === 'betting' && r.dealer === me ? `<span class="mv"><button data-a="mvl" data-v="${esc(L.id)}" aria-label="ย้ายไปทางซ้าย">◀</button><button data-a="mvr" data-v="${esc(L.id)}" aria-label="ย้ายไปทางขวา">▶</button></span>` : '';
