@@ -500,7 +500,7 @@ async function txUpd(check, patch, replace) {
       if (replace) tx.update(ref(code), patch); else tx.set(ref(code), patch, {merge: true});
       return true;
     });
-  } catch (e) { return false; }
+  } catch (e) { console.warn('txUpd', e); return false; }
 }
 const genCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(4); crypto.getRandomValues(r); return [...r].map(x => a[x % a.length]).join(''); };
 function readNick() {
@@ -765,9 +765,10 @@ async function doDeal(cutAt) {
   const seats = [...L.map(l => l.id), 'D'], cards = Object.fromEntries(seats.map(s => [s, []]));
   for (let k = 0; k < 2; k++) seats.forEach(s => cards[s].push(d.shift()));
   seats.forEach(s => cards[s].push(d.shift()));
-  const dPok = evalHand(cards.D.slice(0, 2)).pok;
+  // ต้องเป็น true/false เสมอ: ถ้าเป็น undefined Firestore จะปฏิเสธการเขียน แล้วระบบสับไพ่ใหม่ซ้ำจนเจ้ามือได้ป๊อก (บั๊กเก่า)
+  const dPok = !!evalHand(cards.D.slice(0, 2)).pok;
   L.forEach(l => {
-    const pok = evalHand(cards[l.id].slice(0, 2)).pok;
+    const pok = !!evalHand(cards[l.id].slice(0, 2)).pok;
     hands[l.id] = {cards: cards[l.id], drew: false, done: pok || dPok, shown: -1};
     const bs = l.buoy ? backers(r, l.id) : [];
     legMeta[l.id] = Object.assign({owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)}, l.buoy ? {opener: bs[rnd(0, bs.length - 1)][0]} : {});
@@ -1434,7 +1435,7 @@ render();
   try {
     const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
     ({doc: fdoc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction} = fsM); A = authM;
-    const fb = appM.initializeApp(firebaseConfig); fs = fsM.getFirestore(fb); auth = authM.getAuth(fb);
+    const fb = appM.initializeApp(firebaseConfig); fs = fsM.initializeFirestore(fb, {ignoreUndefinedProperties: true}); auth = authM.getAuth(fb);
   } catch (e) { return fail('โหมดออนไลน์ใช้ไม่ได้ตอนนี้ เล่นกับบอทได้ตามปกติ'); }
   const t = setTimeout(() => { if (!onlineReady) fail('ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ต (เล่นกับบอทได้)'); }, 12000);
   A.onAuthStateChanged(auth, u => {
