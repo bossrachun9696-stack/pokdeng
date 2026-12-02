@@ -252,7 +252,7 @@ table.sum td.n{font:600 15px Kanit,sans-serif}
 table.sum td.n.win{color:var(--mint)} table.sum td.n.lose{color:var(--coral)}
 .who2{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .who2 .av{--s:26px}
-.items{display:flex;justify-content:space-between;gap:8px}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .items button{flex:1;min-height:64px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:30px;cursor:pointer}
 .items button small{display:block;font:500 12px "IBM Plex Sans Thai",sans-serif;color:var(--mut)}
 .kick{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
@@ -260,6 +260,22 @@ table.sum td.n.win{color:var(--mint)} table.sum td.n.lose{color:var(--coral)}
 .av[data-a]{cursor:pointer}
 .thr{position:fixed;z-index:9;left:0;top:0;font-size:34px;line-height:1;pointer-events:none;will-change:transform}
 .timer{font:600 13px Kanit,sans-serif;color:var(--gold)}
+.bal{font:600 14px Kanit,sans-serif;color:var(--gold);white-space:nowrap}
+.req{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(233,199,122,.1);border:1px solid rgba(233,199,122,.45)}
+.req b{flex:1;font-weight:600;font-size:14px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;min-height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--mut);font:600 14px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+.tabs button.on{background:var(--goldg);color:#241703;border:0}
+tr.x td{padding:2px 4px 10px 38px;text-align:left;white-space:normal;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line2)}
+tr.x span{display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:999px;background:var(--glass);color:var(--ink)}
+tr.x span.g{color:var(--mint)} tr.x span.l{color:var(--coral)}
+tr.tap{cursor:pointer}
+.pay{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.pay .amt{margin-left:auto;font:600 16px Kanit,sans-serif;color:var(--gold)}
+.splatfx{position:fixed;inset:0;z-index:10;pointer-events:none;animation:splatin 3s ease both;background:radial-gradient(circle at 30% 40%,rgba(92,54,18,.55) 0 12%,transparent 13%),radial-gradient(circle at 70% 25%,rgba(92,54,18,.5) 0 9%,transparent 10%),radial-gradient(circle at 55% 70%,rgba(92,54,18,.55) 0 14%,transparent 15%),radial-gradient(circle at 18% 78%,rgba(92,54,18,.45) 0 8%,transparent 9%),radial-gradient(circle at 85% 65%,rgba(92,54,18,.5) 0 10%,transparent 11%)}
+.splatfx i{position:absolute;font-style:normal;line-height:1;animation:plop .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes splatin{0%{opacity:0}6%{opacity:1}72%{opacity:1}100%{opacity:0}}
+@keyframes plop{from{transform:scale(2.6) rotate(var(--r));opacity:0}to{transform:scale(1) rotate(var(--r));opacity:1}}
 </style>
 </head>
 <body>
@@ -330,7 +346,7 @@ const PHRASES = ['ป๊อก!', 'เด้งมาเลย', 'เจ้า�
 const BOTLINES = ['รอบนี้ของเรา', 'ใจเย็นนน', 'เจ้ามือแจกดี ๆ', 'เด้งมาเลย', 'แตกแล้ววว', 'ขอบคุณครับ', 'หนาวเลย', 'ไหวอยู่'];
 const bi = r => +(r && r.buyin) || START;
 const DECIDE_MS = 15000, DEALER_MS = 30000, STALE_MS = 30000, HB_MS = 10000, AUTONEXT_MS = 12000;
-const ITEMS = [['flower', '🌹', 'ดอกไม้'], ['kiss', '💋', 'จุ๊บ'], ['tomato', '🍅', 'มะเขือเทศ'], ['egg', '🥚', 'ไข่'], ['shoe', '👟', 'รองเท้า']];
+const ITEMS = [['flower', '🌹', 'ดอกไม้'], ['kiss', '💋', 'จุ๊บ'], ['tomato', '🍅', 'มะเขือเทศ'], ['egg', '🥚', 'ไข่'], ['shoe', '👟', 'รองเท้า'], ['poop', '💩', 'อุนจิ']];
 const parseMoney = v => { const n = Math.round(+String(v || '').replace(/[^0-9]/g, '') / 10) * 10; return Math.max(100, Math.min(10000000, n || 0)); };
 const betSet = r => BETS.map(v => Math.max(1, Math.round(v * bi(r) / 1000)));
 const CUT_MS = 10000, OPEN_MS = 20000, CUT_ANIM = 1700, STEP = 170, FLY = 450;
@@ -352,7 +368,7 @@ let fs = null, uid = null, me = null, installEvt = null, onlineErr = '', onlineR
 let mode = 'online', status = 'lobby';
 let code = null, room = null, unsub = null, busy = false, note = '', force = false, loadTimer = null, sel = null;
 let nick = store.get('pd-nick') || '', avatar = store.get('pd-avatar') || '';
-let ov = null, throwTo = null, lastThrow = 0, lastHb = 0, botLvl = store.get('pd-botlvl') || 'normal', tableTheme = store.get('pd-table') || 'green';
+let sumTab = 'list', sumOpen = null, ov = null, throwTo = null, lastThrow = 0, lastHb = 0, botLvl = store.get('pd-botlvl') || 'normal', tableTheme = store.get('pd-table') || 'green';
 document.documentElement.dataset.table = tableTheme;
 let buyIn = +(store.get('pd-buyin') || 1000), sayOpen = false, lastSay = 0, fired = new Set(), primed = false, dealtSfx = new Set();
 let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTried = new Set();
@@ -430,15 +446,22 @@ function legDone(r, id) { return meta(r, id).buoy ? buoyVote(r, id).complete : !
 function legDrew(r, id) { return meta(r, id).buoy ? buoyVote(r, id).drew : !!(r.hands[id] && r.hands[id].drew); }
 // ใครเป็นคนเปิดขานี้: เจ้าของ / คนที่ถูกสุ่มของขาบ๊วย / เจ้ามือ
 const opener = (r, id) => id === 'D' ? r.dealer : meta(r, id).buoy ? meta(r, id).opener : meta(r, id).owner;
-function settleLeg(r, id, dCards, drew, acc) {
+function settleLeg(r, id, dCards, drew, acc, flows) {
   const m = meta(r, id), h = Object.assign({}, r.hands[id], {drew});
   const pc = cardsOf(h), ph = evalHand(pc), dh = evalHand(dCards), c = cmp(ph, dh);
   const mult = c > 0 ? ph.deng : c < 0 ? -dh.deng : 0;
   let total = 0;
-  if (m.buoy) for (const [p, a] of Object.entries((r.roundBuoy || {})[id] || {})) { if (+a > 0) { const d = +a * mult; acc[p] = (acc[p] || 0) + d; total += d; } }
-  else { total = (+(r.roundBets || {})[id] || 0) * mult; acc[m.owner] = (acc[m.owner] || 0) + total; }
+  const flow = (pid, d) => { if (flows && d) flows.push(d > 0 ? [r.dealer, pid, d] : [pid, r.dealer, -d]); };
+  if (m.buoy) for (const [p, a] of Object.entries((r.roundBuoy || {})[id] || {})) { if (+a > 0) { const d = +a * mult; acc[p] = (acc[p] || 0) + d; total += d; flow(p, d); } }
+  else { total = (+(r.roundBets || {})[id] || 0) * mult; acc[m.owner] = (acc[m.owner] || 0) + total; flow(m.owner, total); }
   acc[r.dealer] = (acc[r.dealer] || 0) - total;
   return {delta: total, out: c > 0 ? 'win' : c < 0 ? 'lose' : 'tie', cards: pc, label: label(ph), mult, leg: 1};
+}
+// สมุดบัญชี: ใครจ่ายให้ใครรวมเท่าไหร่ (คีย์ "จาก|ถึง")
+function ledgerPatch(r, flows) {
+  const out = {};
+  flows.forEach(([a, b, x]) => { if (!(x > 0) || a === b) return; const k = a + '|' + b; out[k] = (out[k] != null ? out[k] : +((r.ledger || {})[k]) || 0) + x; });
+  return out;
 }
 const chipsPatch = (r, acc) => Object.fromEntries(Object.entries(acc).filter(([p]) => r.players[p]).map(([p, d]) => [p, {chips: (+r.players[p].chips || 0) + d}]));
 const dealAnimEnd = r => seenAt('deal' + r.round) + (2 * ((r.inRound || []).length + 1)) * STEP + FLY;
@@ -511,6 +534,7 @@ function enter(c) {
     const first = !room;
     room = s.data();
     if (room.players && room.players[me] && room.players[me].kicked) { toast('เจ้าของห้องเชิญคุณออกจากห้อง'); store.set('pd-room', ''); if (unsub) unsub(); unsub = null; toLobby(); return; }
+    room.nextDealer = room.dealer;
     if (!preDeal(room) && room.roundDealer) room.dealer = room.roundDealer;
     if (first && room.phase === 'playing') seen.set('deal' + room.round, 0); // เข้ามากลางตา: ไม่ต้องเล่นอนิเมชันแจก
     render();
@@ -561,6 +585,8 @@ function botStep() {
   if (mode !== 'solo' || !r || now < botNext) return;
   const act = p => { botNext = now + rnd(500, 1000); upd(p); };
   const bots = Object.keys(r.players).filter(isBot), rd = r.round;
+  if ((r.phase === 'betting' || r.phase === 'result') && isBot(r.dealer) && dqueue(r).length && once(rd + ':pass' + dqueue(r)[0])) { const nx = dqueue(r)[0]; return act({dealer: nx, dq: {[nx]: 0}}); }
+  if (r.phase === 'betting' && isBot(r.dealer)) { const dp = r.players[r.dealer]; if ((+dp.chips || 0) < bi(r) / 2) return act({players: {[r.dealer]: {chips: (+dp.chips || 0) + bi(r), inv: (+dp.inv || bi(r)) + bi(r), refills: (+dp.refills || 0) + 1}}}); }
   if (r.phase === 'betting') {
     if (isBot(r.dealer) && once(rd + ':addbuoy') && Math.random() < .5 && 1 + legList(r).length < MAXLEGS) { botNext = now + 700; return addBuoy(rnd(0, legList(r).length)); }
     const id = bots.find(b => b !== r.dealer && !(+r.bets[b] > 0));
@@ -615,6 +641,8 @@ function botStep() {
 
 /* ---------- table engine: เครื่องเจ้ามือเดินเกม ถ้าเจ้ามือหลุด เครื่องผู้เล่นคนแรกรับช่วงแทน ---------- */
 const hostId = r => r.host || r.dealer;
+// คิวขอเป็นเจ้ามือ
+const dqueue = r => Object.entries(r.dq || {}).filter(([pid, at]) => +at > 0 && pid !== r.dealer && r.players[pid] && r.players[pid].active && !r.players[pid].kicked).sort((a, b) => a[1] - b[1]).map(([pid]) => pid);
 function dealerStale(r) {
   if (mode === 'solo' || r.dealer === me) return false;
   const p = r.players[r.dealer];
@@ -652,7 +680,7 @@ async function engine() {
   engBusy = true;
   try {
     // เจ้ามือหลุดตอนวางเดิมพัน: เครื่องที่รับช่วงขึ้นเป็นเจ้ามือแทน · ตอนจบตา: เริ่มตาใหม่ให้เอง
-    if (backup && r.phase === 'betting') return void await upd({dealer: me});
+    if (backup && r.phase === 'betting') { const nx = dqueue(r)[0] || me; return void await upd({dealer: nx, dq: {[nx]: 0}}); }
     if (backup && r.phase === 'result' && now > seenAt('res' + r.round) + AUTONEXT_MS) return void await upd(nextRoundPatch(r), true);
     if (r.phase === 'cutting') {
       const c = r.cut || {};
@@ -679,16 +707,17 @@ async function engine() {
     // เทียบขาที่เปิดแล้ว
     const ready = ids.filter(l => !res[l] && open[l] && (D.done || (r.checked || {})[l]));
     if (ready.length) {
-      const acc = {}, results = {}, hands = {};
+      const acc = {}, results = {}, hands = {}, flows = [];
       ready.forEach(l => {
         const chk = (r.checked || {})[l];
-        results[l] = settleLeg(r, l, chk ? first2(D) : cardsOf(D), chk ? true : legDrew(r, l), acc);
+        results[l] = settleLeg(r, l, chk ? first2(D) : cardsOf(D), chk ? true : legDrew(r, l), acc, flows);
         if (meta(r, l).buoy) hands[l] = {drew: chk ? true : legDrew(r, l), done: true};
       });
       const patch = {results, players: chipsPatch(r, acc)};
       if (Object.keys(hands).length) patch.hands = hands; // Firestore: ส่ง {} ว่างตอน merge จะล้างทั้งฟิลด์
       const st = statPatch(r, ready.filter(l => !meta(r, l).buoy).map(l => [meta(r, l).owner, results[l].out, results[l].cards]));
       if (Object.keys(st).length) patch.stats = st;
+      const lg = ledgerPatch(r, flows); if (Object.keys(lg).length) patch.ledger = lg;
       return void await upd(patch);
     }
     if (D.done && open.D && ids.every(l => res[l])) {
@@ -817,7 +846,7 @@ const acts = {
     sel = null; upd(nextRoundPatch(r), true);
   },
   noop: () => {},
-  ov: v => { ov = v || null; throwTo = null; sayOpen = false; render(); },
+  ov: v => { if (v === 'sum' && ov !== 'sum') { sumOpen = null; } ov = v || null; throwTo = null; sayOpen = false; render(); },
   throwpick: v => { if (!room || v === me) return; throwTo = v; ov = 'throw'; render(); },
   throw: v => {
     if (!throwTo || Date.now() - lastThrow < 1200) return;
@@ -830,7 +859,14 @@ const acts = {
   kick: v => { if (hostId(room) !== me || v === me) return; upd({players: {[v]: {active: false, kicked: true}}}); toast('เชิญ ' + pname(v) + ' ออกแล้ว'); },
   theme: v => { keepInputs(); tableTheme = v; store.set('pd-table', v); document.documentElement.dataset.table = v; render(); },
   lvl: v => { keepInputs(); botLvl = v; store.set('pd-botlvl', v); render(); },
-  claim: () => upd(preDeal(room) ? {dealer: me, phase: 'betting'} : {dealer: me, roundDealer: me, phase: 'betting'}),
+  // เจ้ามือหลุด: รับแทนได้ทันที · ปกติ: ส่งคำขอเข้าคิว ให้เจ้ามือเป็นคนส่งต่อ
+  takeover: () => upd(preDeal(room) ? {dealer: me, phase: 'betting', dq: {[me]: 0}} : {dealer: me, roundDealer: me, phase: 'betting', dq: {[me]: 0}}),
+  claim: () => { upd({dq: {[me]: Date.now()}}); toast('ส่งคำขอแล้ว รอเจ้ามือส่งต่อให้'); },
+  unclaim: () => upd({dq: {[me]: 0}}),
+  pass: v => { const r = room; if (r.dealer !== me || r.phase === 'playing' || r.phase === 'cutting') return; upd({dealer: v, dq: {[v]: 0}}); toast(r.phase === 'result' ? pname(v) + ' จะเป็นเจ้ามือตาหน้า' : 'ส่งต่อเจ้ามือให้ ' + pname(v) + ' แล้ว'); },
+  deny: v => upd({dq: {[v]: 0}}),
+  sumx: v => { sumOpen = sumOpen === v ? null : v; render(); },
+  sumtab: v => { sumTab = v; render(); },
   givebot: () => mode === 'solo' && room.phase === 'betting' && upd({dealer: Object.keys(room.players).find(isBot)}),
   refill: () => { const p = room.players[me] || {}, b = bi(room); sfx('chip'); upd({players: {[me]: {chips: (+p.chips || 0) + b, inv: (+p.inv || b) + b, refills: (+p.refills || 0) + 1}}}); toast('เติมเงิน +' + fmt(b)); },
   peek: () => { showBots = !showBots; render(); },
@@ -1029,6 +1065,14 @@ function dealerH(r) {
   }
   return `<section class="dealer" data-pid="${esc(r.dealer)}">${preDeal(r) ? '' : fxH(r, 'D')}${bubH(r, r.dealer)}${avH(r.dealer, 40)}<div class="who"><b>${esc(p.name || 'เจ้ามือ')} <span class="tag d">เจ้ามือ</span></b><span class="tm"><span class="coin num">${fmt(p.chips)}</span></span><span class="tf">${info}</span></div><div class="cards">${cards}</div></section>`;
 }
+// ชิปที่เหลือจริง: ตอนวางเดิมพันหักยอดที่ลงไว้ทุกขาและขาบ๊วยออกให้เห็น
+function myBalance(r) {
+  const c = +((r.players[me] || {}).chips) || 0;
+  if (!preDeal(r)) return c;
+  let put = 0;
+  legList(r).forEach(l => { if (l.buoy) put += +(((r.buoyBets || {})[l.id] || {})[me]) || 0; else if (l.owner === me) put += +((r.bets || {})[l.id]) || 0; });
+  return c - put;
+}
 function mineH(r, myLegs) {
   const n = Math.max(1, myLegs.length), ch = n === 1 ? 'min(13dvh,118px)' : n === 2 ? 'min(11dvh,92px)' : 'min(9dvh,74px)';
   if (r.dealer === me) {
@@ -1043,7 +1087,7 @@ function mineH(r, myLegs) {
     const s = legStatus(r, L.id), amt = +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
     const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
     return `<div class="leg ${sel === L.id ? 'sel' : ''}" ${L.n === 1 ? `data-pid="${esc(me)}"` : ''} data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">${preDeal(r) ? '' : fxH(r, L.id)}${L.n === 1 ? bubH(r, me) : ''}
-      <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span><span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
+      <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span>${L.n === 1 ? `<span class="bal coin">${preDeal(r) ? 'เหลือ ' : ''}${fmt(myBalance(r))}</span><span class="st">·</span>` : ''}<span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
       <div class="cards">${cards}</div>
       <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st"${s.cd ? ` data-cd="${esc(s.cd)}"` : ''}>${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
   }).join('')}</section>`;
@@ -1054,7 +1098,11 @@ function barH(r, legs, myLegs) {
   const dAway = !(r.players[r.dealer] && r.players[r.dealer].active) || dealerStale(r);
   const selL = legs.find(l => l.id === sel);
   let h = '';
-  if (dAway && !isD) h += `<div class="warn">เจ้ามือหลุดหรือออกไปแล้ว ${r.phase === 'betting' ? 'ระบบจะให้ผู้เล่นคนแรกเป็นแทน หรือกด' : 'เกมเดินต่อให้อัตโนมัติ'} <button class="btn sm" data-a="claim" ${dis}>รับเป็นเจ้ามือ</button></div>`;
+  if (dAway && !isD) h += `<div class="warn">เจ้ามือหลุดหรือออกไปแล้ว ${r.phase === 'betting' ? 'ระบบจะให้ผู้เล่นคนแรกเป็นแทน หรือกด' : 'เกมเดินต่อให้อัตโนมัติ'} <button class="btn sm" data-a="takeover" ${dis}>รับเป็นเจ้ามือ</button></div>`;
+  const q = dqueue(r);
+  if (isD && q.length && (r.phase === 'betting' || r.phase === 'result')) h += `<div class="req"><b>${esc(pname(q[0]))} ขอเป็นเจ้ามือ${q.length > 1 ? ` <span class="mut" style="font-weight:400">(คิวต่อ: ${q.slice(1).map(x => esc(pname(x))).join(', ')})</span>` : ''}</b><button class="btn sm pri" data-a="pass" data-v="${esc(q[0])}" ${dis}>ส่งต่อให้</button><button class="btn sm" data-a="deny" data-v="${esc(q[0])}" ${dis}>ไม่ให้</button></div>`;
+  else if (!isD && q.length) h += `<p class="note">คิวเจ้ามือ: ${q.map(x => esc(x === me ? 'คุณ' : pname(x))).join(' → ')}</p>`;
+  if (r.nextDealer && r.nextDealer !== r.dealer && r.phase === 'result') h += `<p class="note">ตาหน้า ${esc(r.nextDealer === me ? 'คุณ' : pname(r.nextDealer))} เป็นเจ้ามือ</p>`;
   const count = 1 + legList(r).length;
   if (r.phase === 'betting') {
     const ready = legList(r).filter(l => l.buoy ? buoySum(r, l.id) > 0 : (+(r.bets || {})[l.id] || 0) > 0).length;
@@ -1067,7 +1115,7 @@ function barH(r, legs, myLegs) {
       h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ทุน ${fmt(bi(r))}</small></h2>`;
       if (tgtBuoy) h += `<div class="backers">${backers(r, sel).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลง'}</div>`;
       h += `<div class="chips">${betSet(r).map((v, ci) => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPCOL[ci]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v >= 1000 ? (v / 1000) + 'k' : v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
-      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}<button class="btn sm" data-a="refill" ${dis}>เติมเงิน +${fmt(bi(r))}</button>${dAway ? '' : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`}</div>`;
+      h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}<button class="btn sm" data-a="refill" ${dis}>เติมเงิน +${fmt(bi(r))}</button>${dAway ? '' : (+((r.dq || {})[me]) > 0 ? `<button class="btn sm" data-a="unclaim" ${dis}>ยกเลิกขอเจ้ามือ</button>` : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`)}</div>`;
       if (solo && isBot(r.dealer)) h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`;
     }
   } else if (r.phase === 'cutting') {
@@ -1099,6 +1147,7 @@ function barH(r, legs, myLegs) {
     const g = myGain(r);
     h += `<div class="row" style="align-items:center"><div class="big-r ${g > 0 ? 'win' : g < 0 ? 'lose' : ''}">${g > 0 ? '+' + fmt(g) : g < 0 ? '−' + fmt(-g) : 'เสมอ'}</div><span class="st">${g > 0 ? 'ตานี้คุณได้ชิป' : g < 0 ? 'ตานี้คุณเสียชิป' : 'ตานี้ไม่ได้ไม่เสีย'}</span></div>`;
     h += (isD || solo) ? `<button class="btn pri wide" data-a="next" ${dis}>เริ่มตาต่อไป</button>` : waitH('รอเจ้ามือเริ่มตาต่อไป');
+    if (!isD && !(+((r.dq || {})[me]) > 0)) h += `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือตาหน้า</button>`;
   }
   return `<section class="bar">${h}</section>`;
 }
@@ -1119,10 +1168,25 @@ function popupH(r) {
 /* ---------- แผ่นเมนู / สรุปผล / ตั้งค่าห้อง / โยนของ ---------- */
 function netOf(r, pid) { const p = r.players[pid] || {}; const inv = +p.inv || bi(r) * (1 + (+p.refills || 0)); return (+p.chips || 0) - inv; }
 function sumRows(r) { return Object.keys(r.players || {}).filter(pid => !r.players[pid].kicked).map(pid => ({pid, p: r.players[pid], net: netOf(r, pid), s: (r.stats || {})[pid] || {}})).sort((a, b) => b.net - a.net); }
+// ได้/เสียสุทธิกับแต่ละคน จากสมุดบัญชี
+function pairsOf(r, pid) {
+  const L = r.ledger || {}, m = {};
+  Object.entries(L).forEach(([k, v]) => { const [a, b] = k.split('|'); if (b === pid) m[a] = (m[a] || 0) + +v; if (a === pid) m[b] = (m[b] || 0) - +v; });
+  return Object.entries(m).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+}
+// เคลียร์เงิน: จับคู่คนเสียกับคนได้ ให้โอนน้อยครั้งที่สุด
+function settleUp(r) {
+  const bal = sumRows(r).map(x => [x.pid, x.net]).filter(x => x[1]);
+  const cr = bal.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), db = bal.filter(x => x[1] < 0).map(x => [x[0], -x[1]]).sort((a, b) => b[1] - a[1]);
+  const out = []; let i = 0, j = 0;
+  while (i < db.length && j < cr.length) { const x = Math.min(db[i][1], cr[j][1]); out.push([db[i][0], cr[j][0], x]); db[i][1] -= x; cr[j][1] -= x; if (!db[i][1]) i++; if (!cr[j][1]) j++; }
+  return out;
+}
 function summaryText(r) {
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
   return ['สรุปป๊อกเด้ง' + (code ? ' ห้อง ' + code : '') + ' · ' + fmt(r.round || 1) + ' ตา · ทุน ' + fmt(bi(r)),
-    ...sumRows(r).map((x, i) => `${i + 1}. ${x.p.name || 'ผู้เล่น'}  ${sg(x.net)}  (ป๊อก ${+x.s.pok || 0} · ชนะ ${+x.s.wins || 0}/${+x.s.hands || 0} · เติม ${+x.p.refills || 0})`)].join('\n');
+    ...sumRows(r).map((x, i) => `${i + 1}. ${x.p.name || 'ผู้เล่น'}  ${sg(x.net)}  (ป๊อก ${+x.s.pok || 0} · ชนะ ${+x.s.wins || 0}/${+x.s.hands || 0} · เติม ${+x.p.refills || 0})`),
+    '', 'เคลียร์เงิน:', ...(settleUp(r).map(([a, b, x]) => `${pname(a)} → ${pname(b)}  ${fmt(x)}`)), ...(settleUp(r).length ? [] : ['ไม่มีใครต้องโอน'])].join('\n');
 }
 function ovH(r) {
   if (!ov) return '';
@@ -1137,10 +1201,23 @@ function ovH(r) {
       <button class="btn" data-a="leave">ออกจากโต๊ะ</button>
       <button class="btn pri" data-a="ov">ปิด</button></div>`);
   if (ov === 'sum') {
-    const rows = sumRows(r);
-    return wrap(`<h2>สรุปผลทั้งคืน</h2><p class="note">${fmt(r.round || 1)} ตา · ทุนต่อคน ${fmt(bi(r))} · สุทธิ = ชิปตอนนี้ ลบ เงินที่ใส่ทั้งหมด</p>
+    const rows = sumRows(r), sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+    const tabs = `<div class="tabs"><button class="${sumTab === 'list' ? 'on' : ''}" data-a="sumtab" data-v="list">รายคน</button><button class="${sumTab === 'settle' ? 'on' : ''}" data-a="sumtab" data-v="settle">เคลียร์เงิน</button></div>`;
+    if (sumTab === 'settle') {
+      const pays = settleUp(r);
+      return wrap(`<h2>เคลียร์เงิน</h2>${tabs}<p class="note">โอนตามนี้แล้วทุกคนเท่าทุน (คิดจากสุทธิของแต่ละคน โอนน้อยครั้งที่สุด)</p>
+        ${pays.length ? pays.map(([a, b, x]) => `<div class="pay">${avH(a, 26)}<b>${esc(pname(a))}</b><span class="mut">โอนให้</span>${avH(b, 26)}<b>${esc(pname(b))}</b><span class="amt">${fmt(x)}</span></div>`).join('') : '<p class="note">ยังไม่มีใครได้หรือเสีย</p>'}
+        <div class="two"><button class="btn" data-a="copysum">คัดลอกไปวางในไลน์</button><button class="btn pri" data-a="ov">ปิด</button></div>`);
+    }
+    return wrap(`<h2>สรุปผลทั้งคืน</h2>${tabs}<p class="note">${fmt(r.round || 1)} ตา · ทุนต่อคน ${fmt(bi(r))} · แตะชื่อเพื่อดูว่าได้จากใคร เสียให้ใคร</p>
       <div style="overflow-x:auto"><table class="sum"><thead><tr><th>ผู้เล่น</th><th>สุทธิ</th><th>ชิป</th><th>เติม</th><th>ป๊อก</th><th>ชนะ</th></tr></thead><tbody>
-      ${rows.map(x => `<tr><td><span class="who2">${avH(x.pid, 26)}${esc(x.p.name || 'ผู้เล่น')}</span></td><td class="n ${x.net > 0 ? 'win' : x.net < 0 ? 'lose' : ''}">${x.net > 0 ? '+' : x.net < 0 ? '−' : ''}${fmt(Math.abs(x.net))}</td><td>${fmt(x.p.chips)}</td><td>${fmt(x.p.refills || 0)}</td><td>${fmt(x.s.pok || 0)}</td><td>${fmt(x.s.wins || 0)}/${fmt(x.s.hands || 0)}</td></tr>`).join('')}
+      ${rows.map(x => {
+        const row = `<tr class="tap" data-a="sumx" data-v="${esc(x.pid)}"><td><span class="who2">${avH(x.pid, 26)}${esc(x.p.name || 'ผู้เล่น')}</span></td><td class="n ${x.net > 0 ? 'win' : x.net < 0 ? 'lose' : ''}">${sg(x.net)}</td><td>${fmt(x.p.chips)}</td><td>${fmt(x.p.refills || 0)}</td><td>${fmt(x.s.pok || 0)}</td><td>${fmt(x.s.wins || 0)}/${fmt(x.s.hands || 0)}</td></tr>`;
+        if (sumOpen !== x.pid) return row;
+        const pr = pairsOf(r, x.pid);
+        const got = pr.filter(z => z[1] > 0).map(z => `<span class="g">${esc(pname(z[0]))} +${fmt(z[1])}</span>`).join(''), lost = pr.filter(z => z[1] < 0).map(z => `<span class="l">${esc(pname(z[0]))} −${fmt(-z[1])}</span>`).join('');
+        return row + `<tr class="x"><td colspan="6">${got ? 'ได้จาก: ' + got : ''}${got && lost ? '<br>' : ''}${lost ? 'เสียให้: ' + lost : ''}${!got && !lost ? 'ยังไม่มีรายการ (เริ่มจดตั้งแต่อัปเดตนี้)' : ''}</td></tr>`;
+      }).join('')}
       </tbody></table></div>
       <div class="two"><button class="btn" data-a="copysum">คัดลอกไปวางในไลน์</button><button class="btn pri" data-a="ov">ปิด</button></div>`);
   }
@@ -1167,8 +1244,16 @@ function playThrow(from, to, item) {
   const fly = el.animate([{transform: `translate(${x0}px,${y0}px) scale(.7)`}, {transform: mid}, {transform: `translate(${x1}px,${y1}px) rotate(720deg) scale(1)`}], {duration: 750, easing: 'ease-in-out', fill: 'forwards'});
   fly.onfinish = () => {
     sfx(item === 'flower' || item === 'kiss' ? 'pop' : 'splat'); buzz(30);
+    if (item === 'poop' && to === me) fullSplat();
     el.animate([{transform: `translate(${x1}px,${y1}px) scale(1)`, opacity: 1}, {transform: `translate(${x1}px,${y1}px) scale(2.4)`, opacity: 0}], {duration: 650, easing: 'ease-out', fill: 'forwards'}).onfinish = () => el.remove();
   };
+}
+// โดนอุนจิ: เปื้อนเต็มจอ 3 วินาที แล้วจางหาย (กดปุ่มได้ตามปกติ)
+function fullSplat() {
+  const el = document.createElement('div'); el.className = 'splatfx';
+  el.innerHTML = Array.from({length: 11}, (_, i) => `<i style="left:${(i * 37 + 7) % 90}%;top:${(i * 53 + 11) % 85}%;font-size:${44 + (i * 29) % 60}px;--r:${(i * 47) % 70 - 35}deg;animation-delay:${i * 60}ms">💩</i>`).join('');
+  document.body.appendChild(el); sfx('splat'); setTimeout(() => sfx('splat'), 180); buzz([60, 40, 60, 40, 200]);
+  setTimeout(() => el.remove(), 3100);
 }
 function buzz(p) { if (muted) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 function sayH() {
