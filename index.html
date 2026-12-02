@@ -164,6 +164,10 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 .big-r.win{color:var(--mint)}
 .big-r.lose{color:var(--coral)}
 .chips{display:flex;gap:6px;justify-content:space-between}
+.betrow{display:flex;align-items:center;gap:8px}
+.betrow .pm{flex:none;width:150px}
+.seg.pm button.on{background:var(--goldg);color:#241703}
+.betamt{flex:1;text-align:center;font:700 22px Kanit,sans-serif;color:var(--gold)}
 .chip{--c:#2f6fd6;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font:700 12px Kanit,sans-serif;color:#fff;background:radial-gradient(circle,var(--c) 0 50%,rgba(255,255,255,.92) 51% 55%,var(--c) 56%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.3);flex:none;transition:transform .12s}
 .chip.on{transform:translateY(-3px);box-shadow:0 0 0 3px var(--gold),0 8px 16px rgba(0,0,0,.45)}
 .chip.zero{--c:#2b3530;font-size:11px}
@@ -332,7 +336,7 @@ const firebaseConfig = {
 };
 /* =========================== */
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
-let fdoc, getDoc, setDoc, updateDoc, onSnapshot;
+let fdoc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction;
 {
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -370,7 +374,7 @@ let fs = null, uid = null, me = null, installEvt = null, onlineErr = '', onlineR
 let mode = 'online', status = 'lobby';
 let code = null, room = null, unsub = null, busy = false, note = '', force = false, loadTimer = null, sel = null;
 let nick = store.get('pd-nick') || '', avatar = store.get('pd-avatar') || '';
-let sumTab = 'list', sumOpen = null, ov = null, throwTo = null, lastThrow = 0, lastHb = 0, botLvl = store.get('pd-botlvl') || 'normal', tableTheme = store.get('pd-table') || 'green';
+let betMinus = false, sumTab = 'list', sumOpen = null, ov = null, throwTo = null, lastThrow = 0, lastHb = 0, botLvl = store.get('pd-botlvl') || 'normal', tableTheme = store.get('pd-table') || 'green';
 document.documentElement.dataset.table = tableTheme;
 let buyIn = +(store.get('pd-buyin') || 1000), sayOpen = false, lastSay = 0, fired = new Set(), primed = false, dealtSfx = new Set();
 let nBots = +(store.get('pd-nbots') || 3), botDealer = store.get('pd-botdealer') !== '0', showBots = false, botTried = new Set();
@@ -480,12 +484,23 @@ async function upd(patch, replace) {
     store.set('pd-solo', JSON.stringify(room));
     render(); return true;
   }
-  if (busy || !code) return false;
-  busy = true;
-  let ok = true;
-  try { if (replace) await updateDoc(ref(code), patch); else await setDoc(ref(code), patch, {merge: true}); } catch (e) { ok = false; toast(errText(e)); }
-  busy = false; render();
-  return ok;
+  if (!code) return false;
+  // ไม่ล็อกรอเซิร์ฟเวอร์: Firestore อัปเดตจอเครื่องเราทันที แล้วค่อยส่งขึ้นเซิร์ฟเวอร์ตามลำดับ
+  const w = replace ? updateDoc(ref(code), patch) : setDoc(ref(code), patch, {merge: true});
+  try { await w; return true; } catch (e) { toast(errText(e)); return false; }
+}
+// เขียนแบบอะตอมมิก: เช็กสถานะล่าสุดบนเซิร์ฟเวอร์ก่อน กันแจกไพ่/คิดเงินซ้ำเมื่อหลายเครื่องทำพร้อมกัน
+async function txUpd(check, patch, replace) {
+  if (mode === 'solo') return check(room) ? upd(patch, replace) : false;
+  if (!code) return false;
+  try {
+    return await runTransaction(fs, async tx => {
+      const s = await tx.get(ref(code)); const d = s.exists() ? s.data() : null;
+      if (!d || !check(d)) return false;
+      if (replace) tx.update(ref(code), patch); else tx.set(ref(code), patch, {merge: true});
+      return true;
+    });
+  } catch (e) { console.warn('txUpd', e); return false; }
 }
 const genCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(4); crypto.getRandomValues(r); return [...r].map(x => a[x % a.length]).join(''); };
 function readNick() {
@@ -676,17 +691,18 @@ function nextRoundPatch(r) {
   if (mode === 'solo') patch.bets = Object.fromEntries(Object.entries(r.bets || {}).filter(([k]) => !isBot(k.split('~')[0])));
   return patch;
 }
-const turnPinged = new Set();
+const turnPinged = new Set(), lastTry = new Map();
+const onceIn = (k, ms) => { const n = Date.now(); if (n - (lastTry.get(k) || 0) < ms) return false; lastTry.set(k, n); return true; };
 let engBusy = false;
 async function engine() {
-  const r = room; if (!r || status !== 'room' || engBusy || busy) return;
+  const r = room; if (!r || status !== 'room' || engBusy) return;
   if (engineId(r) !== me) return;
   const now = Date.now(), backup = mode === 'online' && r.dealer !== me;
   engBusy = true;
   try {
     // เจ้ามือหลุดตอนวางเดิมพัน: เครื่องที่รับช่วงขึ้นเป็นเจ้ามือแทน · ตอนจบตา: เริ่มตาใหม่ให้เอง
     if (backup && r.phase === 'betting') { const nx = dqueue(r)[0] || me; return void await upd({dealer: nx, dq: {[nx]: 0}}); }
-    if (backup && r.phase === 'result' && now > seenAt('res' + r.round) + AUTONEXT_MS) return void await upd(nextRoundPatch(r), true);
+    if (backup && r.phase === 'result' && now > seenAt('res' + r.round) + AUTONEXT_MS) return void await txUpd(d => d.phase === 'result' && +d.round === +r.round, nextRoundPatch(r), true);
     if (r.phase === 'cutting') {
       const c = r.cut || {};
       if (c.by) { if (now > seenAt('cutdone' + r.round) + CUT_ANIM) await doDeal(c.at); }
@@ -720,13 +736,13 @@ async function engine() {
       const st = statPatch(r, ready.filter(l => !meta(r, l).buoy).map(l => [meta(r, l).owner, results[l].out, results[l].cards]));
       if (Object.keys(st).length) patch.stats = st;
       const lg = ledgerPatch(r, flows); if (Object.keys(lg).length) patch.ledger = lg;
-      return void await upd(patch);
+      return void await txUpd(d => d.phase === 'playing' && +d.round === +r.round && ready.every(l => !((d.results || {})[l])), patch);
     }
     if (D.done && open.D && ids.every(l => res[l])) {
       let dsum = 0; ids.forEach(l => { dsum -= +res[l].delta || 0; });
       const dc = cardsOf(D);
       const out = dsum > 0 ? 'win' : dsum < 0 ? 'lose' : 'tie';
-      await upd({phase: 'result', results: {D: {delta: dsum, out, cards: dc, label: label(evalHand(dc))}}, stats: statPatch(r, [[r.dealer, out, dc]])});
+      await txUpd(d => d.phase === 'playing' && +d.round === +r.round, {phase: 'result', results: {D: {delta: dsum, out, cards: dc, label: label(evalHand(dc))}}, stats: statPatch(r, [[r.dealer, out, dc]])});
     }
   } finally { engBusy = false; }
 }
@@ -749,9 +765,10 @@ async function doDeal(cutAt) {
   const seats = [...L.map(l => l.id), 'D'], cards = Object.fromEntries(seats.map(s => [s, []]));
   for (let k = 0; k < 2; k++) seats.forEach(s => cards[s].push(d.shift()));
   seats.forEach(s => cards[s].push(d.shift()));
-  const dPok = evalHand(cards.D.slice(0, 2)).pok;
+  // ต้องเป็น true/false เสมอ: ถ้าเป็น undefined Firestore จะปฏิเสธการเขียน แล้วระบบสับไพ่ใหม่ซ้ำจนเจ้ามือได้ป๊อก (บั๊กเก่า)
+  const dPok = !!evalHand(cards.D.slice(0, 2)).pok;
   L.forEach(l => {
-    const pok = evalHand(cards[l.id].slice(0, 2)).pok;
+    const pok = !!evalHand(cards[l.id].slice(0, 2)).pok;
     hands[l.id] = {cards: cards[l.id], drew: false, done: pok || dPok, shown: -1};
     const bs = l.buoy ? backers(r, l.id) : [];
     legMeta[l.id] = Object.assign({owner: l.owner || '', buoy: !!l.buoy, n: l.n, name: legName(r, l)}, l.buoy ? {opener: bs[rnd(0, bs.length - 1)][0]} : {});
@@ -761,7 +778,8 @@ async function doDeal(cutAt) {
   hands.D = {cards: cards.D, drew: false, done: dPok, shown: -1};
   if (dPok) call.D = 1;
   sel = null; force = false;
-  await upd({phase: 'playing', inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}, open: {}, call, checked: {}}, true);
+  const rd = r.round;
+  await txUpd(d => d.phase === 'cutting' && +d.round === +rd && !(d.dealt === rd), {phase: 'playing', dealt: rd, inRound: L.map(l => l.id), hands, legMeta, roundBets, roundBuoy, roundDealer: r.dealer, votes: {}, results: {}, open: {}, call, checked: {}}, true);
 }
 function checkLeg(id, by) {
   const r = room;
@@ -819,11 +837,18 @@ const acts = {
   sel: v => { sel = v; render(); },
   bet: v => {
     const r = room; if (r.phase !== 'betting' || !sel) return;
-    sfx('chip');
     const L = legList(r).find(l => l.id === sel); if (!L) return;
-    if (L.buoy) { if (r.dealer === me) return toast('เจ้ามือลงขาบ๊วยไม่ได้'); upd({buoyBets: {[sel]: {[me]: +v}}}); }
-    else if (L.owner === me) upd({bets: {[sel]: +v}});
+    if (L.buoy && r.dealer === me) return toast('เจ้ามือลงขาบ๊วยไม่ได้');
+    if (!L.buoy && L.owner !== me) return;
+    const cur = L.buoy ? +(((r.buoyBets || {})[sel] || {})[me]) || 0 : +((r.bets || {})[sel]) || 0;
+    let nv = v === 'clr' ? 0 : Math.max(0, cur + (betMinus ? -1 : 1) * +v);
+    const room4 = cur + Math.max(0, myBalance(r));
+    if (nv > room4) { nv = room4; toast(room4 > cur ? 'ลงได้สูงสุดเท่าชิปที่เหลือ' : 'ชิปไม่พอ กดเติมเงินก่อน'); }
+    if (nv === cur) return;
+    sfx('chip');
+    if (L.buoy) upd({buoyBets: {[sel]: {[me]: nv}}}); else upd({bets: {[sel]: nv}});
   },
+  betmode: v => { betMinus = v === '-'; render(); },
   addleg: addLeg,
   dropleg: () => { if (room.phase === 'betting' && sel && sel.startsWith(me + '~')) { const id = sel; sel = me; upd({extra: {[id]: {on: false}}, bets: {[id]: 0}}); } },
   addbuoy: () => addBuoy(undefined, true),
@@ -845,7 +870,7 @@ const acts = {
   next: () => {
     const r = room;
     if (!((r.dealer === me || mode === 'solo') && r.phase === 'result')) return;
-    sel = null; upd(nextRoundPatch(r), true);
+    sel = null; txUpd(d => d.phase === 'result' && +d.round === +r.round, nextRoundPatch(r), true);
   },
   noop: () => {},
   ov: v => { if (v === 'sum' && ov !== 'sum') { sumOpen = null; } ov = v || null; throwTo = null; sayOpen = false; render(); },
@@ -1097,7 +1122,7 @@ function mineH(r, myLegs) {
 }
 const waitH = t => `<div class="wait"><span class="dots"><i></i><i></i><i></i></span>${esc(t)}</div>`;
 function barH(r, legs, myLegs) {
-  const isD = r.dealer === me, solo = mode === 'solo', p = r.players[me] || {}, dis = busy ? 'disabled' : '';
+  const isD = r.dealer === me, solo = mode === 'solo', p = r.players[me] || {}, dis = '';
   const dAway = !(r.players[r.dealer] && r.players[r.dealer].active) || dealerStale(r);
   const selL = legs.find(l => l.id === sel);
   let h = '';
@@ -1117,7 +1142,8 @@ function barH(r, legs, myLegs) {
       const tgtBuoy = selL && selL.buoy, cur = tgtBuoy ? +(((r.buoyBets || {})[sel]) || {})[me] || 0 : +((r.bets || {})[sel]) || 0;
       h += `<h2>${tgtBuoy ? 'ลง' + esc(legName(r, selL)) : 'ลงเดิมพัน' + (selL && selL.n > 1 ? ' ขา ' + selL.n : '')} <small>โต๊ะ ${count}/${MAXLEGS} ขา · ทุน ${fmt(bi(r))}</small></h2>`;
       if (tgtBuoy) h += `<div class="backers">${backers(r, sel).map(([q, a]) => `<span>${esc(pname(q))} ${fmt(a)}</span>`).join('') || 'ยังไม่มีใครลง'}</div>`;
-      h += `<div class="chips">${betSet(r).map((v, ci) => `<button class="chip ${cur === v ? 'on' : ''}" style="--c:${CHIPCOL[ci]}" data-a="bet" data-v="${v}" ${dis} aria-pressed="${cur === v}">${v >= 1000 ? (v / 1000) + 'k' : v}</button>`).join('')}<button class="chip zero ${cur ? '' : 'on'}" data-a="bet" data-v="0" ${dis}>ไม่ลง</button></div>`;
+      h += `<div class="betrow"><div class="seg pm"><button class="${betMinus ? '' : 'on'}" data-a="betmode" data-v="+">+ เพิ่ม</button><button class="${betMinus ? 'on' : ''}" data-a="betmode" data-v="-">− ลด</button></div><b class="betamt num">${fmt(cur)}</b><button class="btn sm" data-a="bet" data-v="clr" ${cur ? '' : 'disabled'}>ล้าง</button></div>`;
+      h += `<div class="chips">${betSet(r).map((v, ci) => `<button class="chip" style="--c:${CHIPCOL[ci]}" data-a="bet" data-v="${v}">${betMinus ? '−' : '+'}${v >= 1000 ? (v / 1000) + 'k' : v}</button>`).join('')}</div>`;
       h += `<div class="acts"><button class="btn sm" data-a="addleg" ${dis || (count >= MAXLEGS || myLegs.length >= MAXOWN ? 'disabled' : '')}>+ เพิ่มขา</button>${selL && !selL.buoy && selL.n > 1 ? `<button class="btn sm" data-a="dropleg" ${dis}>ลบขานี้</button>` : ''}<button class="btn sm" data-a="refill" ${dis}>เติมเงิน +${fmt(bi(r))}</button>${dAway ? '' : (+((r.dq || {})[me]) > 0 ? `<button class="btn sm" data-a="unclaim" ${dis}>ยกเลิกขอเจ้ามือ</button>` : `<button class="btn sm" data-a="claim" ${dis}>ขอเป็นเจ้ามือ</button>`)}</div>`;
       if (solo && isBot(r.dealer)) h += `<button class="btn pri wide" data-a="botdeal" ${ready ? '' : 'disabled'}>พร้อม ให้เจ้ามือแจกไพ่</button>`;
     }
@@ -1389,11 +1415,11 @@ setInterval(() => {
   // เจ้ามือส่งสัญญาณว่ายังอยู่ทุก 10 วินาที
   if (mode === 'online' && r.dealer === me && now - lastHb > HB_MS && setDoc) { lastHb = now; setDoc(ref(code), {hb: now}, {merge: true}).catch(() => {}); }
   // หมดเวลาตัดสินใจ: เครื่องของเจ้าของกดไม่จั่วให้
-  { const tl = turnLeg(r); if (tl && meta(r, tl).owner === me && now > decideDeadline(r) && !busy) upd({hands: {[tl]: {drew: false, done: true}}}); }
+  { const tl = turnLeg(r); if (tl && meta(r, tl).owner === me && now > decideDeadline(r) && onceIn('stand' + r.round + tl, 3000)) upd({hands: {[tl]: {drew: false, done: true}}}); }
   { const tl = turnLeg(r); if (tl && now > dealAnimEnd(r) && (meta(r, tl).owner === me || +(((r.roundBuoy || {})[tl] || {})[me] || 0) > 0) && !turnPinged.has(r.round + tl)) { turnPinged.add(r.round + tl); sel = tl; buzz([40, 60, 40]); toast('ถึงตาคุณแล้ว จั่วหรือไม่จั่ว'); render(); } }
   // เจ้าของไม่กดทันเวลา: เครื่องของเจ้าของเปิดให้
   const late = myCalls(r).filter(l => now > openDeadline(r, l));
-  if (late.length && !busy) upd({open: Object.fromEntries(late.map(l => [l, true]))});
+  if (late.length && onceIn('open' + r.round + late.join(), 3000)) upd({open: Object.fromEntries(late.map(l => [l, true]))});
   if (animFlag(r) !== lastAnimFlag) render();
   engine();
   botStep();
@@ -1408,8 +1434,8 @@ render();
   let auth, A;
   try {
     const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-    ({doc: fdoc, getDoc, setDoc, updateDoc, onSnapshot} = fsM); A = authM;
-    const fb = appM.initializeApp(firebaseConfig); fs = fsM.getFirestore(fb); auth = authM.getAuth(fb);
+    ({doc: fdoc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction} = fsM); A = authM;
+    const fb = appM.initializeApp(firebaseConfig); fs = fsM.initializeFirestore(fb, {ignoreUndefinedProperties: true}); auth = authM.getAuth(fb);
   } catch (e) { return fail('โหมดออนไลน์ใช้ไม่ได้ตอนนี้ เล่นกับบอทได้ตามปกติ'); }
   const t = setTimeout(() => { if (!onlineReady) fail('ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ต (เล่นกับบอทได้)'); }, 12000);
   A.onAuthStateChanged(auth, u => {
