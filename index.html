@@ -104,6 +104,8 @@ label{display:block;font-weight:600;margin:0 0 8px;font-size:14px;color:var(--mu
 .tile{position:relative;container-type:size;background:linear-gradient(180deg,rgba(3,14,9,.55),rgba(3,14,9,.38));border:1px solid var(--line2);border-radius:14px;padding:6px 7px;display:flex;flex-direction:column;gap:3px;overflow:hidden;text-align:left;color:inherit;font:inherit}
 .tile.tap{cursor:pointer}
 .tile.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile.turn,.leg.turn{border-color:var(--gold);animation:turnglow 1.2s ease-in-out infinite}
+@keyframes turnglow{50%{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,199,122,.45)}}
 .tile.win{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint),0 0 18px rgba(79,227,169,.25)}
 .tile.lose{opacity:.75}
 .th{display:flex;align-items:center;gap:6px}
@@ -623,9 +625,9 @@ function botStep() {
   // บอทเปิดไพ่ของตัวเองเมื่อถูกเรียก (รอ 1–2.5 วินาที)
   const toOpen = [...ids, 'D'].filter(l => call[l] && !open[l] && isBot(opener(r, l)) && now > Math.max(seenAt('call' + rd + l), dealAnimEnd(r)) + 1200);
   if (toOpen.length) return act({open: {[toOpen[0]]: true}});
-  const id = ids.find(l => meta(r, l).owner && isBot(meta(r, l).owner) && !r.hands[l].done);
-  if (id) return act({hands: {[id]: {drew: botDraw(r.hands[id], false), done: true}}});
-  for (const l of ids.filter(l => meta(r, l).buoy && !legDone(r, l))) {
+  const tl = turnLeg(r);
+  if (tl && !meta(r, tl).buoy && isBot(meta(r, tl).owner)) return act({hands: {[tl]: {drew: botDraw(r.hands[tl], false), done: true}}});
+  for (const l of ids.filter(l => l === tl && meta(r, l).buoy)) {
     const b = backers(r, l).map(([p]) => p).find(p => isBot(p) && typeof ((r.votes || {})[l] || {})[p] !== 'boolean');
     if (b) return act({votes: {[l]: {[b]: botDraw(r.hands[l], false)}}});
   }
@@ -654,7 +656,9 @@ function engineId(r) {
   const c = active(r).filter(id => id !== r.dealer);
   return c[0] || r.dealer;
 }
-const decideDeadline = r => dealAnimEnd(r) + DECIDE_MS;
+// จั่วตามลำดับทีละขา: ขาที่ข้ามไปแล้ว (เลือกแล้วหรือหมดเวลา) กลับมาจั่วอีกไม่ได้
+const turnLeg = r => r.phase === 'playing' && r.hands && r.hands.D && !r.hands.D.done ? (r.inRound || []).find(l => !legDone(r, l)) || null : null;
+const decideDeadline = r => { const t = turnLeg(r); return t ? Math.max(dealAnimEnd(r), seenAt('turn' + r.round + t)) + DECIDE_MS : dealAnimEnd(r) + DECIDE_MS; };
 const allLegsDone = r => (r.inRound || []).every(l => legDone(r, l));
 const dealerDeadline = r => Math.max(dealAnimEnd(r), seenAt('alldone' + r.round)) + DEALER_MS;
 function statPatch(r, rows) {
@@ -672,6 +676,7 @@ function nextRoundPatch(r) {
   if (mode === 'solo') patch.bets = Object.fromEntries(Object.entries(r.bets || {}).filter(([k]) => !isBot(k.split('~')[0])));
   return patch;
 }
+const turnPinged = new Set();
 let engBusy = false;
 async function engine() {
   const r = room; if (!r || status !== 'room' || engBusy || busy) return;
@@ -692,11 +697,8 @@ async function engine() {
     const ids = r.inRound || [], open = r.open || {}, call = r.call || {}, res = r.results || {}, D = r.hands.D || {};
     if (!D.done && now > dealAnimEnd(r)) {
       // หมดเวลาตัดสินใจ 15 วินาที: ขาที่ยังไม่เลือกถือว่าไม่จั่ว · ขาบ๊วยใช้ผลโหวตเท่าที่มี
-      if (now > decideDeadline(r) + 2500) {
-        const hands = {};
-        ids.forEach(l => { if (meta(r, l).buoy) { if (!legDone(r, l)) hands[l] = {drew: buoyVote(r, l).drew, done: true}; } else if (!r.hands[l].done) hands[l] = {drew: false, done: true}; });
-        if (Object.keys(hands).length) return void await upd({hands});
-      }
+      const tl = turnLeg(r);
+      if (tl && now > decideDeadline(r) + 2500) return void await upd({hands: {[tl]: {drew: meta(r, tl).buoy ? buoyVote(r, tl).drew : false, done: true}}});
       // เจ้ามือไม่ตัดสินใจใน 30 วินาที: ไม่จั่ว เปิดไพ่
       const pending = ids.some(l => (r.checked || {})[l] && !res[l]);
       if (allLegsDone(r) && !pending && now > dealerDeadline(r) + (backup ? 2500 : 0)) return void await dealerFinal(false, r.dealer);
@@ -831,9 +833,9 @@ const acts = {
   deal: () => startDeal(me),
   botdeal: () => mode === 'solo' && isBot(room.dealer) && startDeal(room.dealer),
   cut: () => { const r = room; if (r.phase === 'cutting' && !(r.cut || {}).by && r.dealer !== me) upd({cut: {by: me, at: rnd(8, 44)}}); },
-  draw: () => sel && upd({hands: {[sel]: {drew: true, done: true}}}),
-  stand: () => sel && upd({hands: {[sel]: {drew: false, done: true}}}),
-  vote: v => sel && upd({votes: {[sel]: {[me]: v === '1'}}}),
+  draw: () => sel && sel === turnLeg(room) && upd({hands: {[sel]: {drew: true, done: true}}}),
+  stand: () => sel && sel === turnLeg(room) && upd({hands: {[sel]: {drew: false, done: true}}}),
+  vote: v => sel && sel === turnLeg(room) && upd({votes: {[sel]: {[me]: v === '1'}}}),
   show: v => { const [id, i] = String(v).split('|'); const h = room.hands[id]; if (room.phase === 'playing' && h && !(h.shown >= 0) && !(room.open || {})[id]) upd({hands: {[id]: {shown: +i}}}); },
   open: openMine,
   check: v => checkLeg(v, me),
@@ -1036,6 +1038,7 @@ function legStatus(r, id) {
   return {lab, hot, st: h.done ? (h.drew ? 'จั่วแล้ว' : 'ไม่จั่ว') : 'กำลังคิด…'};
 }
 const dpH = s => s.dp == null ? '' : `<span class="dp ${s.dp > 0 ? 'win' : s.dp < 0 ? 'lose' : 'tie'}">${s.dp > 0 ? '+' : ''}${fmt(s.dp)}</span>`;
+const turnName = r => { const t = turnLeg(r); return t ? (meta(r, t).owner === me ? 'คุณ' : legName(r, Object.assign({id: t}, meta(r, t)))) : ''; };
 function tileH(r, L, idx, total) {
   const s = legStatus(r, L.id), name = legName(r, L);
   const amt = L.buoy ? buoySum(r, L.id) : +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
@@ -1043,7 +1046,7 @@ function tileH(r, L, idx, total) {
   const metaTxt = L.buoy ? `ลงรวม <span class="num">${fmt(amt)}</span> · ${backers(r, L.id).length} คน` : `<span class="coin num">${fmt(p.chips)}</span>${amt ? ` · ลง <span class="num">${fmt(amt)}</span>` : ''}`;
   const canCheck = r.dealer === me && r.phase === 'playing' && !(r.checked || {})[L.id] && !(r.results || {})[L.id] && !r.hands.D.done && legDone(r, L.id) && legDrew(r, L.id);
   const tap = L.buoy && (r.phase === 'betting' || +(((r.roundBuoy || {})[L.id] || {})[me] || 0) > 0);
-  const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
+  const cls = [L.buoy ? 'buoyt' : '', tap ? 'tap' : '', sel === L.id ? 'sel' : '', turnLeg(r) === L.id ? 'turn' : '', s.out === 'win' ? 'win' : s.out === 'lose' ? 'lose' : ''].join(' ');
   const move = L.buoy && r.phase === 'betting' && r.dealer === me ? `<span class="mv"><button data-a="mvl" data-v="${esc(L.id)}" aria-label="ย้ายไปทางซ้าย">◀</button><button data-a="mvr" data-v="${esc(L.id)}" aria-label="ย้ายไปทางขวา">▶</button></span>` : '';
   return `<div class="tile ${cls}" ${!L.buoy && L.n === 1 ? `data-pid="${esc(L.owner)}"` : ''} ${tap ? `data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0"` : ''}>
     ${L.buoy ? '<span class="rib">บ๊วย</span>' : ''}${preDeal(r) ? '' : fxH(r, L.id)}${!L.buoy && L.n === 1 ? bubH(r, L.owner) : ''}
@@ -1086,7 +1089,7 @@ function mineH(r, myLegs) {
   return `<section class="mine" style="--ch:${ch}">${myLegs.map(L => {
     const s = legStatus(r, L.id), amt = +((preDeal(r) ? r.bets : r.roundBets) || {})[L.id] || 0;
     const cards = preDeal(r) ? '<div class="slot"></div><div class="slot"></div>' : handH(r, L.id, true);
-    return `<div class="leg ${sel === L.id ? 'sel' : ''}" ${L.n === 1 ? `data-pid="${esc(me)}"` : ''} data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">${preDeal(r) ? '' : fxH(r, L.id)}${L.n === 1 ? bubH(r, me) : ''}
+    return `<div class="leg ${sel === L.id ? 'sel' : ''} ${turnLeg(r) === L.id ? 'turn' : ''}" ${L.n === 1 ? `data-pid="${esc(me)}"` : ''} data-a="sel" data-v="${esc(L.id)}" role="button" tabindex="0">${preDeal(r) ? '' : fxH(r, L.id)}${L.n === 1 ? bubH(r, me) : ''}
       <div class="lh">${avH(me, 24)}<b>${L.n > 1 ? 'ขา ' + L.n : esc(pname(me))}</b>${L.n === 1 ? '<span class="tag me">คุณ</span>' : ''}<span class="grow"></span>${L.n === 1 ? `<span class="bal coin">${preDeal(r) ? 'เหลือ ' : ''}${fmt(myBalance(r))}</span><span class="st">·</span>` : ''}<span class="st">${amt ? 'ลง ' + fmt(amt) : 'ยังไม่ลง'}</span></div>
       <div class="cards">${cards}</div>
       <div class="lf">${s.lab ? `<span class="lab ${s.hot ? 'hot' : ''}">${esc(s.lab)}</span>` : ''}${s.st ? `<span class="st"${s.cd ? ` data-cd="${esc(s.cd)}"` : ''}>${esc(s.st)}</span>` : ''}${dpH(s)}</div></div>`;
@@ -1129,7 +1132,7 @@ function barH(r, legs, myLegs) {
       else {
         const ok = !wait.length || force, pend = ids.some(l => (r.checked || {})[l] && !(r.results || {})[l]);
         const chk = ids.filter(l => !(r.checked || {})[l] && !(r.results || {})[l] && legDone(r, l) && legDrew(r, l)).length;
-        h += wait.length ? waitH('รอ ' + wait.map(l => legName(r, Object.assign({id: l}, meta(r, l)))).join(', ') + ' · ') + `<span class="timer" data-cdt="decide"></span>` : pend ? waitH('รอขาที่ตรวจเปิดไพ่') : `<h2>ถึงตาเจ้ามือ <small class="keep timer" data-cdt="dealer"></small> ${chk ? `<small>แตะ "ตรวจ" ที่ขาสามใบเพื่อเปิดก่อนได้ (${chk} ขา)</small>` : ''}</h2>`;
+        h += wait.length ? waitH('ตาของ ' + turnName(r) + ' · เหลืออีก ' + wait.length + ' ขา · ') + `<span class="timer" data-cdt="decide"></span>` : pend ? waitH('รอขาที่ตรวจเปิดไพ่') : `<h2>ถึงตาเจ้ามือ <small class="keep timer" data-cdt="dealer"></small> ${chk ? `<small>แตะ "ตรวจ" ที่ขาสามใบเพื่อเปิดก่อนได้ (${chk} ขา)</small>` : ''}</h2>`;
         h += `<div class="acts"><button class="btn pri" data-a="ddraw" ${dis || (ok && !pend ? '' : 'disabled')}>จั่ว แล้วเปิดไพ่</button><button class="btn" data-a="dstand" ${dis || (ok && !pend ? '' : 'disabled')}>ไม่จั่ว เปิดไพ่</button>${solo ? `<button class="btn" style="flex:0 0 auto" data-a="peek">${showBots ? 'ซ่อน' : 'ดูไพ่บอท'}</button>` : ''}</div>`;
         if (!ok) h += `<button class="btn sm" data-a="force">ไม่รอแล้ว (ขาที่ยังไม่เลือกถือว่าไม่จั่ว)</button>`;
         if (!(D.shown >= 0)) h += `<p class="note opt">แตะไพ่ของคุณ 1 ใบเพื่อโชว์ข่มขวัญได้</p>`;
@@ -1138,10 +1141,13 @@ function barH(r, legs, myLegs) {
       const v = buoyVote(r, sel), my = ((r.votes || {})[sel] || {})[me];
       h += `<h2>${esc(legName(r, selL))} <small>โหวตแล้ว ${v.yes + v.no}/${v.total} · จั่ว ${v.yes} · ไม่จั่ว ${v.no}</small></h2>`;
       h += `<span class="timer" data-cdt="decide"></span>`;
-      h += typeof my === 'boolean' ? waitH('คุณโหวต' + (my ? 'จั่ว' : 'ไม่จั่ว') + ' รอคนอื่น') : `<div class="two"><button class="btn pri" data-a="vote" data-v="1" ${dis}>โหวตจั่ว</button><button class="btn" data-a="vote" data-v="0" ${dis}>โหวตไม่จั่ว</button></div>`;
+      h += sel !== turnLeg(r) ? waitH('ยังไม่ถึงตาขาบ๊วยนี้ · ตอนนี้ตาของ ' + turnName(r)) : typeof my === 'boolean' ? waitH('คุณโหวต' + (my ? 'จั่ว' : 'ไม่จั่ว') + ' รอคนอื่น') : `<div class="two"><button class="btn pri" data-a="vote" data-v="1" ${dis}>โหวตจั่ว</button><button class="btn" data-a="vote" data-v="0" ${dis}>โหวตไม่จั่ว</button></div>`;
+    } else if (selL && !selL.buoy && selL.owner === me && !r.hands[sel].done && sel !== turnLeg(r)) {
+      const ord = r.inRound || [], q = ord.indexOf(sel) - ord.indexOf(turnLeg(r));
+      h += waitH(`${myLegs.length > 1 ? 'ขา ' + selL.n + ': ' : ''}ยังไม่ถึงตาคุณ · ตอนนี้ตาของ ${turnName(r)}${q > 1 ? ' (อีก ' + (q - 1) + ' ขาจะถึงคุณ)' : ' (คุณคนถัดไป)'}`);
     } else if (selL && !selL.buoy && selL.owner === me && !r.hands[sel].done) {
       h += `<h2>${myLegs.length > 1 ? 'ขา ' + selL.n + ': ' : ''}จั่วใบที่ 3 ไหม <small class="keep timer" data-cdt="decide"></small> <small>${!(r.hands[sel].shown >= 0) ? 'แตะไพ่ 1 ใบเพื่อโชว์ได้' : ''}</small></h2><div class="two"><button class="btn pri" data-a="draw" ${dis}>จั่ว</button><button class="btn" data-a="stand" ${dis}>ไม่จั่ว</button></div>`;
-    } else h += waitH(myLegs.some(l => !r.hands[l.id].done) ? 'แตะขาที่ยังไม่ได้ตัดสินใจ' : D.done ? 'เจ้ามือเรียกเปิดไพ่แล้ว' : wait.length ? 'รอคนอื่นตัดสินใจ' : 'รอเจ้ามือ');
+    } else h += waitH(D.done ? 'เจ้ามือเรียกเปิดไพ่แล้ว' : wait.length ? 'ตอนนี้ตาของ ' + turnName(r) + ' ' : 'รอเจ้ามือ') + (wait.length && !D.done ? '<span class="timer" data-cdt="decide"></span>' : '');
     if (solo && !isD) h += `<button class="btn sm opt" data-a="peek">${showBots ? 'ซ่อนไพ่บอท' : 'ดูไพ่บอท'}</button>`;
   } else {
     const g = myGain(r);
@@ -1264,7 +1270,7 @@ function phaseMsg(r) {
   const n = fmt(r.round || 1);
   if (r.phase === 'betting') return `ตาที่ ${n} · วางเดิมพัน`;
   if (r.phase === 'cutting') { const c = r.cut || {}; return c.by ? `${c.by === 'auto' ? 'ระบบ' : esc(pname(c.by))} ตัดไพ่` : 'รอตัดไพ่'; }
-  if (r.phase === 'playing') return (r.hands.D && r.hands.D.done) ? `ตาที่ ${n} · เปิดไพ่` : `ตาที่ ${n} · จั่วหรือไม่จั่ว`;
+  if (r.phase === 'playing') return (r.hands.D && r.hands.D.done) ? `ตาที่ ${n} · เปิดไพ่` : `ตาที่ ${n} · ${turnLeg(r) ? 'ตาของ ' + turnName(r) : 'จั่วหรือไม่จั่ว'}`;
   return `สรุปผลตาที่ ${n}`;
 }
 function deckH(r) {
@@ -1383,10 +1389,8 @@ setInterval(() => {
   // เจ้ามือส่งสัญญาณว่ายังอยู่ทุก 10 วินาที
   if (mode === 'online' && r.dealer === me && now - lastHb > HB_MS && setDoc) { lastHb = now; setDoc(ref(code), {hb: now}, {merge: true}).catch(() => {}); }
   // หมดเวลาตัดสินใจ: เครื่องของเจ้าของกดไม่จั่วให้
-  if (r.phase === 'playing' && r.hands.D && !r.hands.D.done && now > decideDeadline(r) && !busy) {
-    const mine = (r.inRound || []).filter(l => meta(r, l).owner === me && r.hands[l] && !r.hands[l].done);
-    if (mine.length) upd({hands: Object.fromEntries(mine.map(l => [l, {drew: false, done: true}]))});
-  }
+  { const tl = turnLeg(r); if (tl && meta(r, tl).owner === me && now > decideDeadline(r) && !busy) upd({hands: {[tl]: {drew: false, done: true}}}); }
+  { const tl = turnLeg(r); if (tl && now > dealAnimEnd(r) && (meta(r, tl).owner === me || +(((r.roundBuoy || {})[tl] || {})[me] || 0) > 0) && !turnPinged.has(r.round + tl)) { turnPinged.add(r.round + tl); sel = tl; buzz([40, 60, 40]); toast('ถึงตาคุณแล้ว จั่วหรือไม่จั่ว'); render(); } }
   // เจ้าของไม่กดทันเวลา: เครื่องของเจ้าของเปิดให้
   const late = myCalls(r).filter(l => now > openDeadline(r, l));
   if (late.length && !busy) upd({open: Object.fromEntries(late.map(l => [l, true]))});
